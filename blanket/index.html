@@ -121,7 +121,7 @@ header button{padding:0 9px}
 
 <dialog id="dNew"><form method="dialog"><h2 id="nTitle">New blanket</h2>
 <label id="nNameL">Name<input id="nName" maxlength="60" autocomplete="off"></label>
-<div class="two"><label>Squares wide<input id="nW" type="number" inputmode="numeric" min="1" max="200" required></label><label>Squares high<input id="nH" type="number" inputmode="numeric" min="1" max="200" required></label></div>
+<div class="two"><label>Squares wide<input id="nW" type="number" inputmode="numeric" min="1" max="1000" required></label><label>Squares high<input id="nH" type="number" inputmode="numeric" min="1" max="1000" required></label></div>
 <p id="nNote"></p>
 <div class="row"><button type="button" data-close>Cancel</button><button class="go" id="nGo">Create</button></div></form></dialog>
 
@@ -148,7 +148,7 @@ header button{padding:0 9px}
 
 <script>
 {
-const $=i=>document.getElementById(i), MAX=200, MAXC=60;
+const $=i=>document.getElementById(i), MAX=1000, MAXC=60;
 const YARN=[['Cream','#f6ecd6'],['Butter','#f7d977'],['Mustard','#d99a1c'],['Apricot','#f4a672'],['Coral','#ec6a5c'],['Raspberry','#c2255c'],['Burgundy','#6e1a33'],['Blush','#f3c1cb'],['Lilac','#b9a2d8'],['Plum','#6b3f7c'],['Sky','#9ccbe8'],['Denim','#4a79ad'],['Navy','#22335c'],['Teal','#1f8a8a'],['Sage','#a3b899'],['Forest','#2f5d43'],['Camel','#b98b5e'],['Chocolate','#5a3a2a'],['Silver','#b9bcc0'],['Charcoal','#3a3b40']];
 const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 const TOOLS=[['pen','Colour','<path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/>'],['era','Erase','<path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M12 20h8"/>'],['fill','Fill','<path d="m5 12 7-7 7 7-7 7zM5 12h14M9 2l3 3M21 16c1 2 1 4 0 4s-1-2 0-4"/>'],['line','Line','<path d="M5 19 19 5"/>'],['box','Box','<path d="M4 6h16v12H4z"/>'],['sel','Select','<path stroke-dasharray="3 4" d="M4 4h16v16H4z"/>'],['pick','Pick','<path d="m4 20 1-4 8-8 3 3-8 8zM12 7l5 5M15 9l3-3a2 2 0 0 0-3-3l-3 3"/>'],['pan','Move view','<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>']];
@@ -167,7 +167,7 @@ const num=v=>Math.max(1,Math.min(MAX,Math.round(+v)||1));
 const clean=d=>({id:String(d.id),name:String(d.name||'Blanket').slice(0,60),w:num(d.w),h:num(d.h),pal:(Array.isArray(d.pal)?d.pal:[]).slice(0,MAXC).map(p=>({n:String(p?.n||''),c:/^#[0-9a-f]{6}$/i.test(p?.c)?p.c:'#888888'})),cells:String(d.cells||''),updated:+d.updated||0});
 const make=(name,w,h)=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name,w,h,pal:YARN.map(([n,c])=>({n,c})),cells:'',updated:0});
 const whole=()=>{if(!sel?.f||!sel.lifted)return cells;const c=cells.slice();stampTo(c);return c};
-function save(){fresh=false;doc.updated=Date.now();store[doc.id]={...clean({...doc,cells:enc(whole())}),dirty:true};const ok=ls();say(db?'Saving…':ok?'Saved on this tablet':'Not saved');clearTimeout(timer);timer=setTimeout(push,900)}
+function save(){fresh=false;doc.updated=Date.now();store[doc.id]={...clean({...doc,cells:enc(whole())}),dirty:true};const ok=ls();say(db?'Saving…':ok?'Saved on this tablet':'Not saved');if(!ok&&!db)toast('No room left to save. Tap Save to keep a PNG, then delete old blankets');clearTimeout(timer);timer=setTimeout(push,900)}
 const say=t=>$('saved').textContent=t;
 async function push(){
  if(!db||busy)return;busy=true;let ok=true;
@@ -220,16 +220,16 @@ function act(k){if(!sel)return;
  all()}
 
 /* view */
-const RUL=24;
-function refit(){fitted=true;if(!vw)return;z=Math.max(2,Math.min((vw-RUL-16)/doc.w,(vh-RUL-16)/doc.h));ox=RUL+(vw-RUL-doc.w*z)/2;oy=RUL+(vh-RUL-doc.h*z)/2}
-function zoomAt(k,x,y){const n=Math.max(2,Math.min(90,z*k));ox=x-(x-ox)*n/z;oy=y-(y-oy)*n/z;z=n;fitted=false;hold();paint()}
+const RUL=24,fitZ=()=>Math.min((vw-RUL-16)/doc.w,(vh-RUL-16)/doc.h);
+function refit(){fitted=true;if(!vw)return;z=Math.max(.2,Math.min((vw-RUL-16)/doc.w,(vh-RUL-16)/doc.h));ox=RUL+(vw-RUL-doc.w*z)/2;oy=RUL+(vh-RUL-doc.h*z)/2}
+function zoomAt(k,x,y){const n=Math.max(Math.min(2,fitZ()),Math.min(90,z*k));ox=x-(x-ox)*n/z;oy=y-(y-oy)*n/z;z=n;fitted=false;hold();paint()}
 function hold(){ox=Math.max(60-doc.w*z,Math.min(vw-60,ox));oy=Math.max(60-doc.h*z,Math.min(vh-60,oy))}
 const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 function pix(ctx,c,w,h,pal,clear,e=255){const im=ctx.createImageData(w,h),t=[[e,e,e],...pal.map(p=>rgb(p.c))];for(let i=0;i<c.length;i++){const q=t[c[i]]||t[0];im.data.set(q,i*4);im.data[i*4+3]=clear&&!c[i]?0:255}ctx.putImageData(im,0,0)}
 const fl=document.createElement('canvas');
 let raf=0;const paint=()=>{raf||(raf=requestAnimationFrame(()=>{raf=0;draw()}))};
 function grid(c,X,Y,s,x0,y0,x1,y1){
- for(const [n,a,lw] of [[1,s<6?0:.22,1],[5,.4,1],[10,.75,s<6?1:2]]){if(!a)continue;c.strokeStyle=`rgba(70,45,62,${a})`;c.lineWidth=lw;c.beginPath();
+ for(const [n,a,lw] of [[1,s<6?0:.22,1],[5,.4,1],[10,.75,s<6?1:2]]){if(!a||n*s<7)continue;c.strokeStyle=`rgba(70,45,62,${a})`;c.lineWidth=lw;c.beginPath();
  for(let x=x0;x<=x1;x++)if(x%n===0||(n===10&&x===doc.w)){const p=Math.round(X+x*s)+.5;c.moveTo(p,Y+y0*s);c.lineTo(p,Y+y1*s)}
  for(let y=y0;y<=y1;y++)if(y%n===0||(n===10&&y===doc.h)){const p=Math.round(Y+y*s)+.5;c.moveTo(X+x0*s,p);c.lineTo(X+x1*s,p)}c.stroke()}}
 function draw(){
@@ -243,7 +243,7 @@ function draw(){
  if(sel){const a=[ox+sel.x*z,oy+sel.y*z,sel.w*z,sel.h*z];g.lineWidth=4;g.strokeStyle='#fff';g.strokeRect(...a);g.lineWidth=2.5;g.strokeStyle='#a81f4d';g.setLineDash(sel.f?[]:[7,5]);g.strokeRect(...a);g.setLineDash([])}
  g.fillStyle=css.backgroundColor;g.fillRect(0,0,vw,RUL);g.fillRect(0,0,RUL,vh);
  g.fillStyle=css.color;g.font='13px Gabarito,sans-serif';g.textAlign='center';g.textBaseline='middle';
- const st=z>=24?1:z>=6?5:10,lab=(i,n)=>i===1||i%st===0;
+ const st=z>=24?1:[5,10,50,100,200].find(n=>n*z>=30)||500,lab=(i,n)=>i===1||i%st===0;
  for(let x=x0+1;x<=x1;x++)if(lab(x)){const p=ox+(x-.5)*z;if(p>RUL+6)g.fillText(x,p,RUL/2)}
  for(let y=y0+1;y<=y1;y++)if(lab(y)){const p=oy+(y-.5)*z;if(p>RUL+4)g.fillText(y,RUL/2,p)}
 }
@@ -306,7 +306,7 @@ function stroke(x,y){const d=drag;
  dirtyPix=true;paint()}
 cv.addEventListener('pointermove',e=>{
  if(!pts.has(e.pointerId))return;pts.set(e.pointerId,loc(e));
- if(pinch){if(pts.size<2)return;const n=two(),k=Math.max(2,Math.min(90,z*n.d/pinch.d))/z;ox=n.x-(pinch.x-ox)*k;oy=n.y-(pinch.y-oy)*k;z*=k;pinch=n;fitted=false;hold();paint();return}
+ if(pinch){if(pts.size<2)return;const n=two(),k=Math.max(Math.min(2,fitZ()),Math.min(90,z*n.d/pinch.d))/z;ox=n.x-(pinch.x-ox)*k;oy=n.y-(pinch.y-oy)*k;z*=k;pinch=n;fitted=false;hold();paint();return}
  if(!drag)return;const d=drag;
  if(d.k==='pan'){const p=loc(e);ox+=p.x-d.p.x;oy+=p.y-d.p.y;d.p=p;fitted=false;hold();paint();return}
  const[x,y]=cell(e);
@@ -371,7 +371,7 @@ $('wGo').onclick=e=>{e.preventDefault();if(!sFrom||!sTo)return;$('dSwap').close(
 $('dCol').addEventListener('close',()=>{if(!sBack)return;sBack=false;swapUI();$('dSwap').showModal()});
 
 let sizing=false;
-function form(s){sizing=s;$('nTitle').textContent=s?'Change size':'New blanket';$('nGo').textContent=s?'Resize':'Create';$('nName').value=s?doc.name:'';$('nName').placeholder='My blanket';$('nW').value=s?doc.w:40;$('nH').value=s?doc.h:40;$('nNote').textContent=s?'Squares are added or cut off at the right and bottom.':'Up to 200 squares each way. You can change it later.';$('dNew').showModal()}
+function form(s){sizing=s;$('nTitle').textContent=s?'Change size':'New blanket';$('nGo').textContent=s?'Resize':'Create';$('nName').value=s?doc.name:'';$('nName').placeholder='My blanket';$('nW').value=s?doc.w:40;$('nH').value=s?doc.h:40;$('nNote').textContent=s?'Squares are added or cut off at the right and bottom.':'Up to 1000 squares each way. You can change it later.';$('dNew').showModal()}
 $('size').onclick=()=>form(true);$('new').onclick=()=>{$('dList').close();form(false)};
 $('nGo').onclick=e=>{if(!$('dNew').querySelector('form').reportValidity())return e.preventDefault();e.preventDefault();$('dNew').close();
  const w=num($('nW').value),h=num($('nH').value),n=$('nName').value.trim()||'My blanket';if(sel)place();
@@ -388,11 +388,11 @@ function listing(){const L=$('list');L.textContent='';const a=Object.values(stor
 $('blankets').onclick=()=>{listing();$('dList').showModal()};
 
 let dl=null;
-function picture(){const s=Math.max(12,Math.min(30,Math.floor(3600/Math.max(doc.w,doc.h)))),m=34,c=document.createElement('canvas');c.width=doc.w*s+m*2;c.height=doc.h*s+m*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;const q=document.createElement('canvas');q.width=doc.w;q.height=doc.h;pix(q.getContext('2d'),cells,doc.w,doc.h,doc.pal,false,254);x.drawImage(q,m,m,doc.w*s,doc.h*s);grid(x,m,m,s,0,0,doc.w,doc.h);x.fillStyle='#2c1826';x.font='14px sans-serif';x.textAlign='center';x.textBaseline='middle';
- for(let i=1;i<=doc.w;i++)if(i===1||i%5===0){x.fillText(i,m+(i-.5)*s,m/2);x.fillText(i,m+(i-.5)*s,c.height-m/2)}
- for(let i=1;i<=doc.h;i++)if(i===1||i%5===0){x.fillText(i,m/2,m+(i-.5)*s);x.fillText(i,c.width-m/2,m+(i-.5)*s)}
+function picture(){const s=Math.max(6,Math.min(30,Math.floor(3600/Math.max(doc.w,doc.h)))),m=34,every=s<12?10:5,c=document.createElement('canvas');c.width=doc.w*s+m*2;c.height=doc.h*s+m*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;const q=document.createElement('canvas');q.width=doc.w;q.height=doc.h;pix(q.getContext('2d'),cells,doc.w,doc.h,doc.pal,false,254);x.drawImage(q,m,m,doc.w*s,doc.h*s);grid(x,m,m,s,0,0,doc.w,doc.h);x.fillStyle='#2c1826';x.font='14px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ for(let i=1;i<=doc.w;i++)if(i===1||i%every===0){x.fillText(i,m+(i-.5)*s,m/2);x.fillText(i,m+(i-.5)*s,c.height-m/2)}
+ for(let i=1;i<=doc.h;i++)if(i===1||i%every===0){x.fillText(i,m/2,m+(i-.5)*s);x.fillText(i,c.width-m/2,m+(i-.5)*s)}
  /* the size sits in the top row as white and almost-white dots, so the picture can be read back */
- const bits=bin(MAGIC,16)+bin(doc.w,8)+bin(doc.h,8)+bin(s,8),im=x.getImageData(0,0,bits.length,1);[...bits].forEach((b,i)=>im.data.set([255,255,b==='1'?254:255,255],i*4));x.putImageData(im,0,0);
+ const big=Math.max(doc.w,doc.h)>200,z2=big?16:8,bits=bin(big?MAGIC+1:MAGIC,16)+bin(doc.w,z2)+bin(doc.h,z2)+bin(s,8),im=x.getImageData(0,0,bits.length,1);[...bits].forEach((b,i)=>im.data.set([255,255,b==='1'?254:255,255],i*4));x.putImageData(im,0,0);
  return new Promise(r=>c.toBlob(r,'image/png'))}
 const MAGIC=0xB1A7,bin=(v,n)=>v.toString(2).padStart(n,'0');
 const nameOf=h=>{for(const p of [...doc.pal,...Object.values(store).flatMap(d=>d.pal)])if(p.c===h&&p.n)return p.n;return YARN.find(y=>y[1]===h)?.[0]||h};
@@ -410,8 +410,9 @@ async function readPng(f){
  const take=(w,h,s,m,none)=>{const o=[],k=s>>1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=at(m+i*s+k,m+j*s+k);o.push(v===none?'':v)}return{w,h,o}};
  const num=(a,n)=>{let v=0;for(let i=a;i<a+n;i++)v=v*2+(i<W&&D[i*4+2]===254?1:0);return v};
  if(num(0,16)===MAGIC){const w=num(16,8),h=num(24,8),s=num(32,8);if(w&&h&&W===w*s+68&&H===h*s+68)return take(w,h,s,34,'#fefefe')}
+ if(num(0,16)===MAGIC+1){const w=num(16,16),h=num(32,16),s=num(48,8);if(w&&h&&w<=MAX&&h<=MAX&&W===w*s+68&&H===h*s+68)return take(w,h,s,34,'#fefefe')}
  /* pictures saved by the first version of this page */
- for(let s=30;s>=12;s--){const w=(W-68)/s,h=(H-68)/s;if(w>=1&&h>=1&&w%1===0&&h%1===0&&w<=MAX&&h<=MAX&&s===Math.max(12,Math.min(30,Math.floor(3600/Math.max(w,h))))&&at(2,2)==='#ffffff'&&at(34,34)!=='#ffffff')return take(w,h,s,34,'#ffffff')}
+ for(let s=30;s>=12;s--){const w=(W-68)/s,h=(H-68)/s;if(w>=1&&h>=1&&w%1===0&&h%1===0&&w<=200&&h<=200&&s===Math.max(12,Math.min(30,Math.floor(3600/Math.max(w,h))))&&at(2,2)==='#ffffff'&&at(34,34)!=='#ffffff')return take(w,h,s,34,'#ffffff')}
  /* any other pixel picture: find how many dots make one square */
  let g=0;const gcd=(a,b)=>b?gcd(b,a%b):a,P=new Uint32Array(D.buffer);g=gcd(W,H);
  for(let y=0;y<H&&g>1;y++)for(let i=0;i<W;i++){const p=y*W+i;if(i&&P[p]!==P[p-1])g=gcd(g,i);if(y&&P[p]!==P[p-W])g=gcd(g,y)}

@@ -11,8 +11,8 @@
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:18px/1.4 Gabarito,system-ui,sans-serif}
 h1{margin:0;padding:22px max(4vw,16px);font-size:clamp(32px,5vw,48px);line-height:1.05}
 main{flex:1;display:grid;grid-template-columns:1fr}
-@media(min-width:640px){main{grid-template-columns:1fr 1fr}}
-@media(min-width:1700px){main{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:640px){main{grid-template-columns:1fr 1fr}a:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:1000px){main{grid-template-columns:repeat(6,1fr)}a,a:last-child:nth-child(odd){grid-column:span 2}a:nth-last-child(2):nth-child(3n+1),a:nth-last-child(2):nth-child(3n+1)+a:last-child{grid-column:span 3}a:last-child:nth-child(3n+1){grid-column:1/-1}}
 a{display:flex;flex-direction:column;color:#fff;text-decoration:none;min-height:300px}
 a svg{flex:1 1 0;width:100%;min-height:180px;display:block}
 a div{padding:20px max(4vw,16px) 28px}
@@ -20,7 +20,8 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.05}
 p{margin:0;max-width:34ch}
 a:focus-visible{outline:5px solid var(--ink);outline-offset:-5px}
 a:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-.pages{background:#1d4a8f}.notes{background:#8d1720}
+.pages{background:#1d4a8f}
+.scan{background:#0b7a75}.qr{background:#ffd23f;color:#17130a}
 .blanket{background:#a81f4d}.tuner{background:#7a3410}
 </style>
 </head>
@@ -28,9 +29,10 @@ a:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underlin
 <h1>My tools</h1>
 <main>
 <a class="blanket" href="blanket/"><svg id="px" viewBox="0 0 28 19" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div><h2>Blanket planner</h2><p>Draw a crochet blanket square by square.</p></div></a>
-<a class="tuner" href="tuner/"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#e09a3c" d="M0 0h320v220H0z"/><circle cx="160" cy="110" r="92" fill="#7a3410"/><circle cx="160" cy="110" r="84" fill="#f3cf8e"/><circle cx="160" cy="110" r="76" fill="#2a1108"/><g stroke="#fbf0da"><path stroke-width="5" d="M0 72h320"/><path stroke-width="4.2" d="M0 87h320"/><path stroke-width="3.4" d="M0 102h320"/><path stroke-width="2.6" d="M0 117h320"/><path stroke-width="1.9" d="M0 132h320"/><path stroke-width="1.3" d="M0 147h320"/></g></svg><div><h2>Guitar tuner</h2><p>Pluck a string and see if it is too low or too high.</p></div></a>
-<a class="notes" href="pdf-annotate/"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#d3cec4" d="M0 0h320v220H0z"/><path fill="#b3ada2" d="M78 40h180v180H78z"/><path fill="#fff" d="M70 32h180v188H70z"/><path fill="#c3bcb0" d="M90 58h100v8H90zM90 84h140v6H90zM90 102h120v6H90zM90 120h140v6H90zM90 156h130v6H90zM90 174h90v6H90zM90 192h136v6H90z"/><path fill="none" stroke="#c4202b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="m202 56 9 11 19-28M90 134c14-6 20 6 34 0s20 6 34 0 20 6 34 0"/><path fill="#c4202b" d="m226 160 44-76 20 11-44 76-21 13z"/><path fill="#f0c9a0" d="m226 160 20 11-21 13z"/><path fill="#231f1c" d="m225 175 0 9 8-5z"/></svg><div><h2>PDF annotator</h2><p>Write on PDFs with a pen, highlight, and add text.</p></div></a>
+<a class="tuner" href="tuner/"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#e09a3c" d="M0 0h320v220H0z"/><circle cx="160" cy="110" r="92" fill="#7a3410"/><circle cx="160" cy="110" r="84" fill="#f3cf8e"/><circle cx="160" cy="110" r="76" fill="#2a1108"/><g stroke="#fbf0da"><path stroke-width="5" d="M0 72h320"/><path stroke-width="4.2" d="M0 87h320"/><path stroke-width="3.4" d="M0 102h320"/><path stroke-width="2.6" d="M0 117h320"/><path stroke-width="1.9" d="M0 132h320"/><path stroke-width="1.3" d="M0 147h320"/></g></svg><div><h2>Tuner</h2><p>Tune a guitar, bass, ukulele, violin and more.</p></div></a>
 <a class="pages" href="pdf-pages/"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2f68b8" d="M0 0h320v220H0z"/><path stroke="#4a7fca" d="M0 40h320M0 80h320M0 120h320M0 160h320M0 200h320M40 0v220M80 0v220M120 0v220M160 0v220M200 0v220M240 0v220M280 0v220"/><g id="pp"><path fill="#163d78" d="M36 58h76v106H36zM126 58h76v106h-76z"/><path fill="#fff" d="M30 52h76v106H30zM120 52h76v106h-76z"/><path fill="#b9c6de" d="M42 66h40v6H42zM42 82h52v4H42zM42 94h46v4H42zM42 106h52v4H42zM132 66h30v6h-30zM132 82h52v4h-52zM132 94h52v4h-52zM132 106h34v4h-34z"/></g><path stroke="#fff" stroke-width="3" stroke-dasharray="7 6" d="M213 40v130"/><g transform="rotate(9 262 100)"><path fill="#163d78" d="M234 54h76v106h-76z"/><path fill="#ff6a3d" d="M224 42h84v114h-84z"/><path fill="#fff" d="M228 46h76v106h-76z"/><path fill="#b9c6de" d="M240 60h40v6h-40zM240 76h52v4h-52zM240 88h44v4h-44zM240 100h52v4h-52z"/></g></svg><div><h2>PDF page workbench</h2><p>Reorder, merge, split and rotate PDF pages.</p></div></a>
+<a class="scan" href="scanner/"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#7d5233" d="M0 0h320v220H0z"/><path stroke="#6b4329" stroke-width="3" d="M0 38h320M0 92h320M0 146h320M0 200h320"/><path fill="#0003" d="m92 40 142-10 24 172-190 12z"/><path fill="#fff" d="m86 32 142-10 24 172-190 12z"/><path fill="#a9c4c1" d="m106 54 62-4 2 10-63 4zM103 80l114-7 1 6-116 8zM100 100l120-8 1 7-122 8zM97 120l126-8 1 7-128 8zM94 140l90-6 1 7-92 6z"/><path fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="m82 62 4-30 30-2M198 24l30-2 4 30M248 164l4 30-30 2M92 204l-30 2 4-30"/></svg><div><h2>Document scanner</h2><p>Turn photos of paper into a clean PDF.</p></div></a>
+<a class="qr" href="qr/"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#fff" d="M0 0h320v220H0z"/><path fill="#17130a" d="M84 34h56v56H84zM180 34h56v56h-56zM84 130h56v56H84zM156 34h8v24h-8zM148 66h16v8h-16zM156 82h8v16h-8zM84 106h24v8H84zM116 98h16v16h-16zM148 106h24v8h-24zM180 98h8v24h-8zM196 106h16v8h-16zM220 98h16v24h-16zM156 122h8v24h-8zM172 130h24v16h-24zM204 130h8v24h-8zM220 138h16v8h-16zM148 154h16v8h-16zM172 154h16v16h-16zM156 170h8v16h-8zM196 162h24v8h-24zM228 154h8v32h-8zM188 178h24v8h-24z"/><path fill="#fff" d="M92 42h40v40H92zM188 42h40v40h-40zM92 138h40v40H92z"/><path fill="#17130a" d="M100 50h24v24h-24zM196 50h24v24h-24zM100 146h24v24h-24z"/></svg><div><h2>QR code maker</h2><p>Codes for links, Wi-Fi and contacts that never expire.</p></div></a>
 </main>
 <script>
 {

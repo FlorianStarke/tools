@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QR code maker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#211c0a);--ink:light-dark(#17130a,#fdf1cd);--panel:light-dark(#fff,#322b14);--line:light-dark(#c9bd95,#6a5d33);--soft:light-dark(#5f5432,#cbbb8a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.4 Gabarito,system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px max(4vw,16px)}
+h1{margin:0;font-size:24px;line-height:1.1}a{color:inherit;min-height:44px;display:flex;align-items:center}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:max(3vw,24px);padding:12px max(4vw,16px) 40px;align-items:start;max-width:1240px;width:100%;margin:0 auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#kinds{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-radius:14px;padding:4px;margin-bottom:18px}#kinds button{padding:0 4px}
+#kinds [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+label{display:block;margin-bottom:14px;font-weight:500}
+input:not([type=color],[type=range],[type=checkbox]),textarea,select{display:block;width:100%;margin-top:4px;min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 13px;font-weight:400}
+textarea{resize:vertical;field-sizing:content;max-height:240px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk{display:flex;align-items:center;gap:10px}input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);margin:0}
+input[type=color]{display:block;width:100%;height:50px;margin-top:4px;border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:5px}
+input[type=range]{display:block;width:100%;height:50px;margin-top:4px;accent-color:var(--ink)}
+hr{border:0;border-top:2px solid var(--line);margin:8px 0 18px}
+#out{position:sticky;top:16px;display:grid;gap:14px;justify-items:center}
+#pic{width:min(100%,56vh,460px);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #0003;display:grid;place-items:center;min-height:200px;color:#17130a;text-align:center}
+#pic svg{display:block;width:100%;height:auto}#pic p{padding:40px 24px;margin:0}
+#note{margin:0;min-height:1.4em;text-align:center;color:var(--soft)}#note.bad{color:light-dark(#a01515,#ff9c8a);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.acts button{border:2px solid var(--ink)}.acts button:disabled{opacity:.35}.acts .go{background:var(--ink);color:var(--bg);font-weight:700;padding:0 24px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#out{position:static;order:-1}#pic{width:min(100%,300px)}}
+</style>
+</head>
+<body>
+<header><h1>QR code maker</h1><a href="../">All tools</a></header>
+<main><form id="f" autocomplete="off">
+<div id="kinds" role="group" aria-label="What the code holds"><button type="button" data-k="link">Link</button><button type="button" data-k="text">Text</button><button type="button" data-k="wifi">Wi-Fi</button><button type="button" data-k="card">Contact</button></div>
+<section data-s="link"><label>Web address<input id="link" type="text" inputmode="url" placeholder="example.com" autocapitalize="off" spellcheck="false"></label></section>
+<section data-s="text"><label>Text<textarea id="text" rows="3"></textarea></label></section>
+<section data-s="wifi"><label>Network name<input id="ssid" autocapitalize="off" spellcheck="false"></label><label id="pwl">Password<input id="pw" autocapitalize="off" spellcheck="false"></label><div class="two"><label>Security<select id="sec"><option value="WPA">WPA (usual)</option><option value="WEP">WEP (old)</option><option value="nopass">No password</option></select></label><label class="chk"><input id="hid" type="checkbox">Hidden network</label></div></section>
+<section data-s="card"><div class="two"><label>First name<input id="fn"></label><label>Last name<input id="ln"></label></div><label>Phone<input id="tel" inputmode="tel"></label><label>Email<input id="mail" inputmode="email" autocapitalize="off"></label><div class="two"><label>Company<input id="org"></label><label>Website<input id="site" inputmode="url" autocapitalize="off"></label></div></section>
+<hr>
+<label>Text below the code<textarea id="cap" rows="1" maxlength="200" placeholder="Scan for the guest Wi-Fi"></textarea></label>
+<div class="two"><label>Text size<input id="ts" type="range" min="3" max="10" step=".5" value="5"></label><label>Code colour<input id="fg" type="color" value="#17130a"></label></div>
+<div class="two"><label>Background<input id="bg" type="color" value="#ffffff"></label><label class="chk"><input id="none" type="checkbox">No background</label></div>
+</form>
+<section id="out" aria-label="Your code"><div id="pic"></div><p id="note" role="status"></p><div class="acts"><button class="go" id="png">Save PNG</button><button id="svg">Save SVG</button><button id="copy">Copy</button></div></section></main>
+<script src="lib/qrcode.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);let kind='link',made=null;
+qrcode.stringToBytes=s=>[...new TextEncoder().encode(s)];
+const web=u=>/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^[\w.-]+:\d/.test(u)?u:'https://'+u,wq=s=>s.replace(/([\\;,:"])/g,'\\$1'),vq=s=>s.replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),v=i=>$(i).value.trim();
+const DATA={link:()=>v('link')&&web(v('link')),text:()=>$('text').value.trim()&&$('text').value,
+ wifi:()=>$('ssid').value&&($('sec').value==='nopass'||$('pw').value)&&`WIFI:T:${$('sec').value};S:${wq($('ssid').value)};${$('sec').value==='nopass'?'':`P:${wq($('pw').value)};`}${$('hid').checked?'H:true;':''};`,
+ card:()=>(v('fn')||v('ln')||v('org'))&&['BEGIN:VCARD','VERSION:3.0',`N:${vq(v('ln'))};${vq(v('fn'))};;;`,`FN:${vq([v('fn'),v('ln')].filter(Boolean).join(' ')||v('org'))}`,v('org')&&`ORG:${vq(v('org'))}`,v('tel')&&`TEL;TYPE=CELL:${v('tel')}`,v('mail')&&`EMAIL:${v('mail')}`,v('site')&&`URL:${web(v('site'))}`,'END:VCARD'].filter(Boolean).join('\r\n')};
+const ASK={link:'Enter a web address and your code appears here.',text:'Type some text and your code appears here.',wifi:'Enter the network name and password and your code appears here.',card:'Enter a name and your code appears here.'};
+const FONT='Arial, Helvetica, sans-serif',mc=document.createElement('canvas').getContext('2d'),wide=s=>{mc.font='600 100px '+FONT;return mc.measureText(s).width/100};
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),lum=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+function lines(t,size,W){const o=[];for(const para of t.trim().split('\n')){let l='';for(let w of para.split(/\s+/)){if(l&&wide(l+' '+w)*size>W){o.push(l);l=''}while(wide(w)*size>W&&w.length>1){let n=w.length;while(n>1&&wide(w.slice(0,n))*size>W)n--;if(l){o.push(l);l=''}o.push(w.slice(0,n));w=w.slice(n)}l=l?l+' '+w:w}o.push(l)}return o}
+function draw(){
+ const d=DATA[kind]();made=null;$('note').className='';let msg='';
+ if(!d){$('pic').innerHTML='<p></p>';$('pic').firstChild.textContent=ASK[kind]}
+ else{let q=null;for(const e of['M','L'])try{q=qrcode(0,e);q.addData(d,'Byte');q.make();break}catch{q=null}
+  if(!q){$('pic').innerHTML='<p></p>';$('pic').firstChild.textContent='That is too much for one QR code. Please shorten it.'}
+  else{const n=q.getModuleCount(),m=4,U=100,k=U/(n+2*m);let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let e=x;while(e<n&&q.isDark(y,e))e++;p+=`M${x+m} ${y+m}h${e-x}v1h${x-e}z`;x=e}
+   const cap=$('cap').value.trim(),s=+$('ts').value,L=cap?lines(cap,s,U-2*m*k):[],pad=m*k,H=U+(L.length?L.length*s*1.25+pad*.6:0),bg=$('none').checked?'':`<rect width="${U}" height="${H.toFixed(2)}" fill="${$('bg').value}"/>`;
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${U} ${H.toFixed(2)}">${bg}<path transform="scale(${k})" fill="${$('fg').value}" shape-rendering="crispEdges" d="${p}"/>${L.map((l,i)=>`<text x="50" y="${(U-pad*.35+s*(i*1.25+.95)).toFixed(2)}" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="${s}" fill="${$('fg').value}">${esc(l)}</text>`).join('')}</svg>`;
+   $('pic').innerHTML=svg;$('pic').firstChild.setAttribute('role','img');$('pic').firstChild.setAttribute('aria-label','QR code');$('pic').style.background=$('none').checked?'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/22px 22px':'';made={svg,n,m,H,L};
+   const a=lum($('fg').value),b=$('none').checked?1:lum($('bg').value),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(a>b){msg='Many phones cannot read a light code on a dark background.';$('note').className='bad'}else if(r<4){msg='These colours are too similar. Phones may not read the code.';$('note').className='bad'}else if(n>85)msg='This is a dense code. Print it large.';else if($('none').checked)msg='Put it on something light, or phones may not read it.'}}
+ $('note').textContent=msg;for(const i of['png','svg','copy'])$(i).disabled=!made}
+async function png(){const{svg,n,m,H}=made,u=Math.ceil(1200/(n+2*m)),W=u*(n+2*m),h=Math.round(W*H/100),im=new Image();im.src=URL.createObjectURL(new Blob([svg.replace('<svg ',`<svg width="${W}" height="${h}" `)],{type:'image/svg+xml'}));await im.decode();const c=document.createElement('canvas');c.width=W;c.height=h;c.getContext('2d').drawImage(im,0,0,W,h);URL.revokeObjectURL(im.src);return new Promise(r=>c.toBlob(r,'image/png'))}
+const name=()=>'QR '+((kind==='wifi'?'Wi-Fi '+$('ssid').value:kind==='card'?[v('fn'),v('ln')].join(' '):kind==='link'?v('link').replace(/^\w+:\/\//,''):v('text')).replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim().slice(0,40).trim()||'code');
+async function save(ext,get,type){const f=name()+'.'+ext;let h=null;if(window.showSaveFilePicker&&!matchMedia('(pointer:coarse)').matches)try{h=await showSaveFilePicker({suggestedName:f,types:[{description:ext.toUpperCase()+' picture',accept:{[type]:['.'+ext]}}]})}catch(e){if(e.name==='AbortError')return}
+ try{const b=await get();if(h){const w=await h.createWritable();await w.write(b);await w.close()}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}$('note').textContent='Saved. Test it with your phone before you print it.'}catch(e){console.error(e);$('note').textContent='That could not be saved.'}}
+$('png').onclick=()=>save('png',png,'image/png');$('svg').onclick=()=>save('svg',async()=>new Blob([made.svg.replace('<svg ',`<svg width="80mm" height="${(made.H*.8).toFixed(1)}mm" `)],{type:'image/svg+xml'}),'image/svg+xml');
+$('copy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);$('note').textContent='Copied. You can paste it now.'}catch(e){console.error(e);$('note').textContent='Copying did not work here. Use Save PNG instead.'}};
+function pick(k){kind=k;document.querySelectorAll('[data-s]').forEach(s=>s.hidden=s.dataset.s!==k);document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));draw()}
+$('kinds').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)pick(k)};$('f').oninput=()=>{$('pwl').hidden=$('sec').value==='nopass';draw()};$('f').onsubmit=e=>e.preventDefault();pick('link');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document scanner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#0b7a75,#07302f);--bar:light-dark(#fff,#0d2221);--ink:light-dark(#0c2b2a,#e6f4f2);--soft:light-dark(#4d6b69,#9dbdba);--line:light-dark(#d2e0de,#2a4a48);--go:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.4 Gabarito,system-ui,sans-serif;display:flex;flex-direction:column;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;border-radius:12px;min-height:48px;padding:0 14px;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-width:max-content}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.go{background:var(--go);color:#0c2b2a;font-weight:700;padding:0 22px}
+.line{border:2px solid currentColor}
+header{display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(3vw,16px) 8px}
+h1{margin:0;font-size:24px;line-height:1.1;flex:1}a{color:inherit;min-height:44px;display:flex;align-items:center}
+main{flex:1;overflow-y:auto;padding:8px max(3vw,16px) 24px}
+#empty{min-height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:8px;padding:12px}
+#empty>svg{width:min(280px,64vw);height:auto;stroke:none}
+h2{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:12px 0 0}p{margin:0;max-width:42ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:18px;align-items:end}
+.pg{display:grid;gap:6px}
+.pg>button{min-width:0;padding:0;border-radius:4px;background:#fff;aspect-ratio:1/1.3;overflow:hidden;position:relative;box-shadow:0 4px 14px #0005;color:#0c2b2a}
+.pg img{width:100%;height:100%;object-fit:contain;display:block}
+.pg div{display:flex;align-items:center;justify-content:space-between}.pg div button{min-height:40px;padding:0 10px}
+footer{background:var(--bar);color:var(--ink);padding:10px max(3vw,16px) max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer input{flex:1 1 180px;height:48px;border:2px solid var(--line);border-radius:12px;background:transparent;padding:0 12px;-webkit-user-select:text;user-select:text}
+.full{position:fixed;inset:0;z-index:5;background:#081716;display:flex;flex-direction:column;color:#fff}
+#stage,#shot{flex:1;position:relative;overflow:hidden;min-height:0}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.over polygon{fill:#ffd23f38;stroke:var(--go);stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#081716cc;border-radius:20px;padding:7px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px max(4vw,16px) max(14px,env(safe-area-inset-bottom))}.ctl>*{flex:1}
+#snap{flex:none;width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #081716;outline:4px solid #fff;padding:0}#snap:active{background:var(--go)}
+#last{justify-content:flex-start;padding:0}#last img{height:60px;max-width:60px;object-fit:cover;border-radius:6px;background:#fff}
+#photo{position:absolute;touch-action:none}
+#photo img{width:100%;height:100%;display:block;pointer-events:none}
+#photo i{position:absolute;width:48px;height:48px;margin:-24px;border-radius:50%;display:grid;place-items:center;cursor:grab;touch-action:none}
+#photo i::before{content:"";width:24px;height:24px;border-radius:50%;background:#ffd23f55;border:4px solid var(--go);box-shadow:0 0 0 1px #0008}
+#loupe{position:absolute;width:130px;height:130px;border-radius:50%;border:4px solid var(--go);pointer-events:none;background:#000;top:12px}
+#result{position:absolute;inset:14px;display:grid;place-items:center}#result img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;box-shadow:0 4px 24px #000}
+.tools{display:flex;gap:6px;overflow-x:auto;padding:8px max(2vw,10px);scrollbar-width:none;background:#0d2221}.tools button{flex:none}.tools button[aria-pressed=true]{background:#fff;color:#0c2b2a}
+.tools .sp{flex:1}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0c2b2a;color:#fff;border:1px solid #fff5;border-radius:12px;padding:11px 18px;z-index:9;width:max-content;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+.drop{box-shadow:inset 0 0 0 8px var(--go)}
+@media(max-width:600px){footer .go,footer .line{flex:1 0 auto}footer input{flex-basis:100%;order:-1}.tools button{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){#flash{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Document scanner</h1><button id="clear" hidden>Clear all</button><a href="../">All tools</a></header>
+<main id="main">
+<section id="empty"><svg viewBox="0 0 280 190" aria-hidden="true"><path fill="#0004" d="m62 34 150 -14 26 150-196 10z"/><path fill="#fff" d="m58 26 150-14 26 150-196 10z"/><path fill="#a9c4c1" d="m80 46 70-6 2 9-71 6zM76 68l118-10 1 6-120 10zM73 86l124-10 1 6-126 10zM70 104l130-9 1 6-132 9zM67 122l96-7 0 6-97 7z"/><path fill="none" style="stroke:#ffd23f;stroke-width:6" d="M58 48V26l24-2M184 14l24-2 4 22M230 140l4 22-26 2M66 171l-28 1 4-24"/></svg>
+<h2>Scan a document</h2><p>Your scans stay on this device and are not uploaded.</p><div class="acts"><button class="go" data-cam><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>Scan with camera</button><button class="line" data-app hidden>Use camera app</button><button class="line" data-files>Choose photos</button></div></section>
+<div id="pages" hidden></div></main>
+<footer id="foot" hidden><button data-cam aria-label="Add a page with the camera" class="line"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button class="line" data-app hidden>Camera app</button><button class="line" data-files>Photos</button><input id="name" aria-label="File name" maxlength="100" autocomplete="off"><button class="line" id="share" hidden>Share</button><button class="go" id="save">Save PDF</button></footer>
+
+<div class="full" id="cam" hidden role="dialog" aria-label="Camera"><div id="shot"><video id="video" playsinline muted></video><svg class="over" id="ov" preserveAspectRatio="xMidYMid meet"><polygon points=""/></svg><div id="hint" role="status">Looking for the paper…</div><div id="flash"></div></div>
+<div class="ctl"><button id="last" aria-label="Pages so far"></button><button id="snap" aria-label="Take the scan"></button><span style="display:flex;justify-content:flex-end;gap:4px"><button id="torch" hidden aria-label="Light" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 3 6 13h5l-1 8 8-11h-6z"/></svg></button><button id="done" class="go">Done</button></span></div></div>
+
+<div class="full" id="edit" hidden role="dialog" aria-label="Edit page"><div id="stage"><div id="result"><img id="res" alt="Scanned page"></div><div id="photo" hidden><img id="src" alt="Photo"><svg class="over" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon points="" id="poly"/></svg><i data-k="0"></i><i data-k="1"></i><i data-k="2"></i><i data-k="3"></i></div><canvas id="loupe" width="260" height="260" hidden></canvas></div>
+<div class="tools" id="looks"><button data-l="colour">Colour</button><button data-l="grey">Greyscale</button><button data-l="bw">Black and white</button><button data-l="photo">Original</button><span class="sp"></span><button id="same">Use for all pages</button></div>
+<div class="tools"><button id="corners" aria-pressed="false">Corners</button><button id="auto" hidden>Find paper</button><button id="whole" hidden>Whole photo</button><button id="turn">Turn</button><button id="del">Delete</button><span class="sp"></span><button class="go" id="ok">Done</button></div></div>
+<input id="fi" type="file" accept="image/*" multiple hidden><input id="ca" type="file" accept="image/*" capture="environment" hidden><div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),phone=matchMedia('(pointer:coarse)').matches;
+const w=new Worker('worker.js'),calls=new Map();let cn=0;w.onmessage=({data:{n,v,e}})=>{const c=calls.get(n);calls.delete(n);e?c[1](Error(e)):c[0](v)};w.onerror=e=>{calls.forEach(c=>c[1](Error(e.message||'worker')));calls.clear()};
+const ask=(fn,img,arg)=>new Promise((a,b)=>{calls.set(++cn,[a,b]);w.postMessage({n:cn,fn,img,arg},[img])});
+let tt;const toast=(s,ms=4000)=>{$('toast').textContent=s;$('toast').hidden=!s;clearTimeout(tt);if(ms)tt=setTimeout(()=>$('toast').hidden=true,ms)};
+const FULL=[[0,0],[1,0],[1,1],[0,1]];
+/* pages: {id, blob: the photo, quad: corners 0..1, look, rot, thumb: address of the small picture} */
+let pages=[],look='colour',rev=0,cache=null,cur=null;try{look=localStorage.getItem('scan.look')||look}catch{}
+/* pages survive if the phone closes the tab, for example while the camera app is open */
+const dbp=new Promise(r=>{try{const q=indexedDB.open('scanner',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const db=async(m,...a)=>{const d=await dbp;if(!d)return;return new Promise(r=>{try{const q=d.transaction('p',m==='getAll'?'readonly':'readwrite').objectStore('p')[m](...a);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})};
+const keep=()=>pages.forEach((p,i)=>{p.pos=i;const{thumb,...o}=p;db('put',o)});
+const bmp=b=>createImageBitmap(b,{imageOrientation:'from-image'});
+const make=async(p,side)=>ask('make',await bmp(p.blob),{quad:p.quad,look:p.look,rot:p.rot,side});
+async function thumb(p){const r=await make(p,900);if(p.thumb)URL.revokeObjectURL(p.thumb);p.thumb=URL.createObjectURL(r.blob)}
+function changed(){rev++;cache=null;$('share').textContent='Share';keep()}
+function draw(){
+ const n=pages.length;$('empty').hidden=!!n;$('pages').hidden=$('foot').hidden=$('clear').hidden=!n;
+ $('pages').replaceChildren(...pages.map((p,i)=>{const d=document.createElement('div');d.className='pg';d.innerHTML=`<button aria-label="Edit page ${i+1}"><img alt=""></button><div><button aria-label="Move page ${i+1} earlier" ${i?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span>${i+1}</span><button aria-label="Move page ${i+1} later" ${i<n-1?'':'disabled'}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>`;if(p.thumb)d.querySelector('img').src=p.thumb;d.firstChild.onclick=()=>edit(p);const[a,b]=d.lastChild.querySelectorAll('button'),mv=k=>{pages.splice(i,1);pages.splice(i+k,0,p);changed();draw()};a.onclick=()=>mv(-1);b.onclick=()=>mv(1);return d}));
+ const L=$('last');L.innerHTML=n?`<img alt=""><span>${n}</span>`:'';if(n&&pages[n-1].thumb)L.firstChild.src=pages[n-1].thumb}
+async function add(blob){
+ let b;try{b=await bmp(blob)}catch{throw Error('This picture cannot be opened here. HEIC photos need to be saved as JPEG first.')}
+ if(Math.max(b.width,b.height)>4200){const k=4200/Math.max(b.width,b.height),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);b.close();blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));b=await bmp(blob)}
+ const quad=await ask('find',b),p={id:Date.now()*100+Math.floor(Math.random()*100),blob,quad:quad||FULL,look,rot:0,found:!!quad};await thumb(p);pages.push(p);changed();draw();return p}
+async function addAll(files){const l=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic)$/i.test(f.name));let p=null,bad='';for(let i=0;i<l.length;i++){toast(l.length>1?`Preparing ${i+1} of ${l.length}…`:'Preparing…',0);try{p=await add(l[i])}catch(e){console.error(e);bad=e.message}}toast(bad);if(!files.length)return;if(!l.length)toast('Please choose photos.');if(p&&l.length===1)edit(p)}
+
+/* ---- camera ---- */
+let stream=null,looking=0,quad=null,miss=0,busy=false;const V=$('video');
+async function openCam(){
+ if(!navigator.mediaDevices?.getUserMedia)return(phone?$('ca'):$('fi')).click();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+ catch(e){return toast(e.name==='NotAllowedError'?'The camera is blocked. Allow it in the browser settings for this page, or use the camera app or photos instead.':'No camera found. You can choose photos instead.',7000)}
+ $('cam').hidden=false;$('hint').textContent='Looking for the paper…';V.srcObject=stream;await V.play().catch(()=>{});const t=stream.getVideoTracks()[0];$('torch').hidden=!t.getCapabilities?.().torch;t.onended=closeCam;quad=null;draw();watch(++looking)}
+async function watch(run){while(run===looking&&stream){const t0=performance.now();if(V.videoWidth&&!busy)try{const k=280/Math.max(V.videoWidth,V.videoHeight),b=await createImageBitmap(V,{resizeWidth:Math.round(V.videoWidth*k),resizeHeight:Math.round(V.videoHeight*k)}),q=await ask('look',b);if(run!==looking)return;
+   if(q){miss=0;const near=quad&&q.every((p,i)=>Math.hypot(p[0]-quad[i][0],p[1]-quad[i][1])<.12);quad=near?quad.map((p,i)=>[p[0]*.5+q[i][0]*.5,p[1]*.5+q[i][1]*.5]):q}else if(++miss>4)quad=null;
+   $('ov').setAttribute('viewBox',`0 0 ${V.videoWidth} ${V.videoHeight}`);$('ov').firstChild.setAttribute('points',quad?quad.map(p=>p[0]*V.videoWidth+','+p[1]*V.videoHeight).join(' '):'');$('hint').textContent=quad?'Paper found. Hold still and tap':'Looking for the paper…'}catch(e){console.warn(e)}
+  await new Promise(r=>setTimeout(r,Math.max(30,130-(performance.now()-t0))))}}
+function closeCam(){looking++;stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null;V.srcObject=null;$('cam').hidden=true;$('torch').setAttribute('aria-pressed',false);draw()}
+const frame=()=>{const c=document.createElement('canvas');c.width=V.videoWidth;c.height=V.videoHeight;c.getContext('2d').drawImage(V,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.95))};
+$('snap').onclick=async()=>{if(busy||!stream||!V.videoWidth)return;busy=true;$('snap').disabled=true;$('hint').textContent='Hold still…';
+ try{const live=await frame();let still=null;if(window.ImageCapture)try{still=await Promise.race([new ImageCapture(stream.getVideoTracks()[0]).takePhoto(),new Promise((_,n)=>setTimeout(()=>n(Error('slow')),4000))])}catch{} /* a real photo is sharper than the live picture */
+  $('flash').style.opacity=.8;setTimeout(()=>$('flash').style.opacity=0,90);$('hint').textContent='Straightening…';const had=quad;let p;try{p=await add(still||live)}catch(e){if(!still)throw e;p=await add(live)}
+  if(!p.found&&had&&!still){p.quad=had;p.found=true;await thumb(p);changed();draw()}$('hint').textContent=p.found?'Added. Next page, or Done':'Added without finding the edges. Tap the page later to set the corners'}
+ catch(e){console.error(e);toast('That did not work. Please try again.')}busy=false;$('snap').disabled=false};
+$('done').onclick=$('last').onclick=closeCam;$('torch').onclick=async()=>{const on=$('torch').getAttribute('aria-pressed')!=='true';try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});$('torch').setAttribute('aria-pressed',on)}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});
+
+/* ---- editing one page ---- */
+let srcUrl='',job=0;
+async function edit(p){cur=p;$('edit').hidden=false;mode(!p.found);$('res').src=p.thumb;if(srcUrl)URL.revokeObjectURL(srcUrl);$('src').src=srcUrl=URL.createObjectURL(p.blob);await $('src').decode().catch(()=>{});fit();looks()}
+function looks(){document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===cur.look));$('same').hidden=pages.length<2}
+function mode(c){$('photo').hidden=!c;$('result').hidden=c;$('auto').hidden=$('whole').hidden=!c;$('turn').hidden=c;$('looks').hidden=c;$('corners').setAttribute('aria-pressed',c);if(c)fit()}
+function fit(){if(!cur||$('photo').hidden)return;const s=$('stage'),i=$('src'),W=s.clientWidth-56,H=s.clientHeight-56,k=Math.min(W/(i.naturalWidth||1),H/(i.naturalHeight||1)),a=i.naturalWidth*k,b=i.naturalHeight*k;Object.assign($('photo').style,{width:a+'px',height:b+'px',left:(s.clientWidth-a)/2+'px',top:(s.clientHeight-b)/2+'px'});marks()}
+function marks(){$('poly').setAttribute('points',cur.quad.map(p=>p.join()).join(' '));document.querySelectorAll('#photo i').forEach((e,k)=>{e.style.left=cur.quad[k][0]*100+'%';e.style.top=cur.quad[k][1]*100+'%'})}
+async function again(){const p=cur,j=++job;await thumb(p);if(cur===p&&j===job)$('res').src=p.thumb;changed();draw()}
+let drag=null;$('photo').onpointerdown=e=>{const i=e.target.closest('i');if(!i)return;e.preventDefault();const k=+i.dataset.k,r=$('photo').getBoundingClientRect();drag={k,id:e.pointerId,dx:cur.quad[k][0]*r.width+r.left-e.clientX,dy:cur.quad[k][1]*r.height+r.top-e.clientY,old:cur.quad};cur.quad=cur.quad.map(p=>[...p]);$('photo').setPointerCapture(e.pointerId);loupe()};
+$('photo').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const r=$('photo').getBoundingClientRect(),c=v=>Math.max(0,Math.min(1,v));cur.quad[drag.k]=[c((e.clientX+drag.dx-r.left)/r.width),c((e.clientY+drag.dy-r.top)/r.height)];marks();loupe()};
+$('photo').onpointerup=$('photo').onpointercancel=()=>{if(!drag)return;const q=cur.quad,ok=[0,1,2,3].every(i=>{const[a,b,c]=[q[i],q[(i+1)%4],q[(i+2)%4]];return(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])>.0005});if(!ok){cur.quad=drag.old;marks();toast('The corners must not cross over.')}drag=null;$('loupe').hidden=true;cur.found=true;again()};
+function loupe(){const l=$('loupe'),g=l.getContext('2d'),i=$('src'),[x,y]=cur.quad[drag.k],X=x*i.naturalWidth,Y=y*i.naturalHeight,s=Math.max(i.naturalWidth,i.naturalHeight)/14;l.hidden=false;l.style.left=x<.5?'auto':'12px';l.style.right=x<.5?'12px':'auto';g.fillStyle='#000';g.fillRect(0,0,260,260);g.drawImage(i,X-s/2,Y-s/2,s,s,0,0,260,260);g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();const P=k=>[(cur.quad[k][0]*i.naturalWidth-X)/s*260+130,(cur.quad[k][1]*i.naturalHeight-Y)/s*260+130];g.moveTo(...P((drag.k+3)%4));g.lineTo(130,130);g.lineTo(...P((drag.k+1)%4));g.stroke()}
+$('corners').onclick=()=>mode($('photo').hidden);$('ok').onclick=()=>{if(!$('photo').hidden)return mode(false);$('edit').hidden=true;cur=null;draw()};
+$('auto').onclick=async()=>{const p=cur,q=await ask('find',await bmp(p.blob));if(!q)return toast('No paper edges found. Drag the corners into place.');p.quad=q;p.found=true;marks();again()};$('whole').onclick=()=>{cur.quad=FULL;cur.found=true;marks();again()};
+$('turn').onclick=()=>{cur.rot=(cur.rot+1)%4;again()};
+$('looks').onclick=async e=>{const l=e.target.closest('[data-l]')?.dataset.l;if(l){cur.look=look=l;try{localStorage.setItem('scan.look',l)}catch{}looks();return again()}if(e.target.id==='same'){const v=cur.look;for(const p of pages)if(p.look!==v){p.look=v;await thumb(p)}changed();draw();toast('All pages now look like this one.')}};
+$('del').onclick=()=>{const i=pages.indexOf(cur),p=cur;pages.splice(i,1);db('delete',p.id);$('edit').hidden=true;cur=null;changed();draw();toast('Page deleted.')};
+
+/* ---- the PDF: one JPEG per page, on A4 where the shape fits ---- */
+async function pdf(){
+ if(cache?.rev===rev)return cache.blob;const r0=rev,parts=[],at=[];let len=0;const enc=new TextEncoder(),put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length},obj=(n,s)=>{at[n]=len;put(n+' 0 obj\n');put(s)};
+ put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));const n=pages.length,kids=pages.map((_,i)=>3+i*3+' 0 R').join(' ');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');obj(2,`<</Type/Pages/Count ${n}/Kids[${kids}]>>\nendobj\n`);
+ for(let i=0;i<n;i++){if(n>1)toast(`Building page ${i+1} of ${n}…`,0);const r=await make(pages[i],2700),d=new Uint8Array(await r.blob.arrayBuffer()),a=r.w/r.h,land=a>1,k=land?a:1/a,L=841.89,S=Math.abs(k/Math.SQRT2-1)<.02?595.28:Math.min(595.28,L/k),l=Math.abs(S*k-L)<8?L:S*k,[W,H]=(land?[l,S]:[S,l]).map(v=>v.toFixed(2)),q=3+i*3,c=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+  obj(q,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${q+1} 0 R>>>>/Contents ${q+2} 0 R>>\nendobj\n`);obj(q+1,`<</Type/XObject/Subtype/Image/Width ${r.w}/Height ${r.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>\nstream\n`);put(d);put('\nendstream\nendobj\n');obj(q+2,`<</Length ${c.length}>>\nstream\n${c}\nendstream\nendobj\n`)}
+ const x=len,m=3+n*3;put(`xref\n0 ${m}\n0000000000 65535 f \n`+Array.from({length:m-1},(_,i)=>String(at[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+ const blob=new Blob(parts,{type:'application/pdf'});cache={rev:r0,blob};return blob}
+const today=()=>{const d=new Date();return'Scan '+[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-')};
+const fname=()=>($('name').value.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').replace(/\.pdf$/i,'').trim()||today())+'.pdf';
+$('save').onclick=async()=>{const n=fname();let h=null;if(!phone&&window.showSaveFilePicker)try{h=await showSaveFilePicker({suggestedName:n,types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return}
+ $('save').disabled=true;toast('Building the PDF…',0);try{const b=await pdf();if(h){const f=await h.createWritable();await f.write(b);await f.close()}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}toast(h?'Saved.':'Saved to your downloads.')}catch(e){console.error(e);toast('The PDF could not be saved. Please try again.')}$('save').disabled=false};
+try{$('share').hidden=!navigator.canShare?.({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch{}
+$('share').onclick=async()=>{$('share').disabled=true;try{if(cache?.rev!==rev)toast('Building the PDF…',0);const f=new File([await pdf()],fname(),{type:'application/pdf'});toast('');await navigator.share({files:[f]})}catch(e){if(e.name==='NotAllowedError'){$('share').textContent='Share now';toast('The PDF is ready. Tap Share now.')}else if(e.name!=='AbortError'){console.error(e);toast('Sharing did not work. Use Save PDF instead.')}}$('share').disabled=false};
+
+/* ---- buttons ---- */
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=openCam);document.querySelectorAll('[data-app]').forEach(b=>{b.hidden=!phone;b.onclick=()=>$('ca').click()});document.querySelectorAll('[data-files]').forEach(b=>b.onclick=()=>$('fi').click());
+$('fi').onchange=$('ca').onchange=e=>{const f=[...e.target.files];e.target.value='';addAll(f)};
+let sure=0;$('clear').onclick=()=>{if(performance.now()-sure>4000||!sure){sure=performance.now();return toast('Tap Clear all again to delete every page.')}sure=0;pages.forEach(p=>URL.revokeObjectURL(p.thumb));pages=[];db('clear');changed();$('name').value=today();draw();toast('')};
+addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();$('main').classList.add('drop')}});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('main').classList.remove('drop')});addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();$('main').classList.remove('drop');addAll([...e.dataTransfer.files])});
+addEventListener('paste',e=>{if(e.clipboardData?.files.length)addAll([...e.clipboardData.files])});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cam').hidden)closeCam();else if(!$('edit').hidden)$('ok').click()}else if(e.key===' '&&!$('cam').hidden&&!e.target.closest('button')){e.preventDefault();$('snap').click()}});
+new ResizeObserver(fit).observe($('stage'));$('name').value=today();
+db('getAll').then(async l=>{if(!l?.length)return;const mine=pages;pages=[...l.sort((a,b)=>a.pos-b.pos).filter(p=>!mine.some(m=>m.id===p.id)),...mine];draw();for(const p of [...pages])if(!p.thumb)try{await thumb(p)}catch(e){pages=pages.filter(x=>x!==p);db('delete',p.id)}draw()});
+}
+</script>
+</body>
+</html>
