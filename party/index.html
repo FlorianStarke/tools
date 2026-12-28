@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Party games</title>
+<meta name="claude:search" content="Free party games for adults on one shared phone: Spin the Bottle (Flaschendrehen), Truth or Dare, Never Have I Ever, Would You Rather and Most Likely To. Players enter their names, spin a green bottle on a round red table, and draw coloured cards in mild, cheeky or spicy levels. A game night or icebreaker page on a deep plum background.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#35102b;--deep:#260a1f;--lift:#51203f;--ink:#fff1f4;--soft:#e5bccd;--dark:#2a0a1f;--coral:#ff6650;--yellow:#ffcb45;--pink:#ffa3c7;--teal:#7bd8c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 20px;font-weight:700;cursor:pointer;background:var(--lift);color:var(--ink)}
+button:hover{filter:brightness(1.08)}
+button.main{background:var(--yellow);color:var(--dark)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 48px;align-items:center;padding-block:28px 44px}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero h1+p{color:var(--soft);margin:10px 0 22px;max-width:38ch}
+.hero h2{font-size:22px;margin-bottom:10px}
+#plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.pl{display:flex;background:var(--deep);border-radius:12px}
+.pl input{flex:1;width:100%;min-height:46px;border:0;background:none;padding:0 0 0 14px;border-radius:12px}
+.pl button{background:none;padding:0;width:44px;min-height:44px;color:var(--soft);font-size:20px;flex:none}
+.table{position:relative;width:min(100%,500px);aspect-ratio:1;margin:auto}
+.table>svg{position:absolute;inset:0;width:100%;height:100%}
+#bottle{transform-origin:200px 200px;transition:transform 3.4s cubic-bezier(.12,.7,.1,1)}
+.seat{position:absolute;transform:translate(-50%,-50%);max-width:23%;padding:5px 11px;border-radius:99px;background:var(--ink);color:var(--dark);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 0 #0004}
+.seat.on{max-width:46%;background:var(--yellow);font-size:17px;z-index:2}
+.spin{text-align:center;margin-top:8px}
+#res{min-height:34px;font-size:24px;margin-bottom:10px}
+.spin div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);padding-top:20px}.hero h1+p{margin-bottom:6px}.play{order:2}}
+</style>
+<section class="wrap hero">
+  <div class="intro"><h1>Party games</h1><p>One phone, one table. Spin the bottle or pick a card game below.</p>
+    <div class="play"><h2>Who's playing?</h2><div id="plist"></div><button id="add">Add player</button></div>
+  </div>
+  <div>
+    <div class="table" id="table">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#3fae6d"/><stop offset="1" stop-color="#167a55"/></linearGradient><clipPath id="c"><path id="bp" d="M188 82h24v52c0 20 26 26 26 58v104q0 14-14 14h-48q-14 0-14-14V192c0-32 26-38 26-58z"/></clipPath></defs>
+        <circle cx="200" cy="210" r="172" fill="#1c0616"/><circle cx="200" cy="200" r="172" fill="#c93f35"/><circle cx="200" cy="200" r="160" fill="#ff6650"/>
+        <circle cx="200" cy="200" r="118" fill="none" stroke="#ff8b74" stroke-width="3" stroke-dasharray="3 13" stroke-linecap="round"/>
+        <g fill="#e5503f"><circle cx="104" cy="128" r="17"/><circle cx="302" cy="282" r="22"/></g><g fill="#ffcb45"><circle cx="101" cy="124" r="15"/><path d="M290 268h26l-4 24h-18z"/></g>
+        <g id="bottle"><g transform="translate(0 4)"><path d="M196 90h24v52c0 20 26 26 26 58v104q0 14-14 14h-48q-14 0-14-14V200c0-32 26-38 26-58z" fill="#8f231f" opacity=".45"/>
+          <use href="#bp" fill="url(#g)"/><g clip-path="url(#c)"><path d="M216 60h40v260h-40z" fill="#0c5c40" opacity=".55"/><path d="M170 196q2-22 14-34v140h-14z" fill="#a5ecbd" opacity=".55"/></g>
+          <path d="M162 212h76v62h-76z" fill="#fff1f4"/><path d="M216 212h22v62h-22z" fill="#e8c9d3"/><path d="M200 257c-28-18-18-34-7-31 5 1 7 6 7 6s2-5 7-6c11-3 21 13-7 31z" fill="#ff6650"/>
+          <rect x="184" y="76" width="32" height="13" rx="4" fill="#ffcb45"/><rect x="205" y="76" width="11" height="13" rx="4" fill="#d99a1f"/></g></g>
+      </svg>
+      <div id="seats"></div>
+    </div>
+    <div class="spin"><p id="res" class="big" aria-live="polite"></p><div><button class="main" id="spin">Spin the bottle</button><button id="give" hidden>Truth or dare?</button></div></div>
+  </div>
+</section>
+<style>
+.games{background:var(--deep);padding-block:40px 48px}
+.games h2{font-size:30px;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tiles a{display:flex;flex-direction:column;border-radius:22px;padding:18px;color:var(--dark);text-decoration:none;transition:transform .2s}
+.tiles a:hover{transform:translateY(-5px) rotate(-1deg)}
+.tiles svg{width:100%;height:120px;margin-bottom:14px}
+.tiles h3{font-size:24px}.tiles p{font-size:15px;line-height:1.4;margin-top:6px}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.tiles h3{font-size:21px}.tiles a{padding:14px}.tiles svg{height:90px}}
+</style>
+<section class="games"><div class="wrap"><h2>Card games</h2><div class="tiles">
+  <a href="#truth-or-dare" style="background:var(--coral)"><svg viewBox="0 0 160 120" aria-hidden="true"><g transform="rotate(-10 60 60)"><rect x="32" y="16" width="60" height="88" rx="9" fill="#fff1f4"/><path d="M50 48q0-15 14-15t13 13q0 9-14 14v9" fill="none" stroke="#2a0a1f" stroke-width="8" stroke-linecap="round"/><circle cx="63" cy="84" r="5"/></g><g transform="rotate(11 105 60)"><rect x="78" y="18" width="60" height="88" rx="9" fill="#ffcb45"/><path d="M108 36v32" stroke="#2a0a1f" stroke-width="9" stroke-linecap="round"/><circle cx="108" cy="86" r="5.5"/></g></svg><h3>Truth or Dare</h3><p>Answer honestly or do the dare.</p></a>
+  <a href="#never-have-i-ever" style="background:var(--yellow)"><svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#ff9d7c"><rect x="50" y="30" width="15" height="60" rx="7.5"/><rect x="67" y="14" width="15" height="70" rx="7.5"/><rect x="84" y="20" width="15" height="70" rx="7.5"/><rect x="50" y="62" width="66" height="54" rx="18"/><rect x="28" y="66" width="44" height="17" rx="8.5" transform="rotate(35 50 74)"/></g><rect x="99" y="58" width="17" height="30" rx="8" fill="#e5704f"/><path d="M50 98h66v22H50z" fill="#c93f35"/></svg><h3>Never Have I Ever</h3><p>Own up if you've done it.</p></a>
+  <a href="#would-you-rather" style="background:var(--pink)"><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M75 10h12v110H75z" fill="#8a3b2e"/><path d="M81 10h6v110h-6z" fill="#67271f"/><path d="M40 20h84v30H40L24 35z" fill="#fff1f4"/><path d="M36 60h84l16 15-16 15H36z" fill="#ff6650"/></svg><h3>Would You Rather</h3><p>Two options, no way out.</p></a>
+  <a href="#most-likely-to" style="background:var(--teal)"><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M32 94 24 34l32 24 24-42 24 42 32-24-8 60z" fill="#ffcb45"/><path d="m80 16 24 42 32-24-8 60H80z" fill="#eda927"/><rect x="32" y="92" width="96" height="16" rx="5" fill="#ff6650"/><g fill="#fff1f4"><circle cx="24" cy="32" r="7"/><circle cx="80" cy="15" r="8"/><circle cx="136" cy="32" r="7"/></g></svg><h3>Most Likely To</h3><p>Point at the best match.</p></a>
+</div></div></section>
+</main>
+
+<main id="game" hidden>
+<style>
+#game{min-height:90vh;padding-block:14px 40px}
+#game .wrap{max-width:760px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top a{color:var(--ink);font-weight:700;min-height:44px;display:flex;align-items:center}
+.lv{display:flex;background:var(--deep);border-radius:14px;padding:4px;gap:4px}
+.lv button{min-height:44px;padding:6px 14px;background:none;border-radius:11px;color:var(--soft)}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--dark)}
+#game h1{font-size:32px;margin-bottom:6px}
+.rule{color:var(--soft);margin-bottom:24px}
+.card{position:relative;border-radius:28px;min-height:300px;padding:32px clamp(20px,5vw,44px);color:var(--dark);display:grid;align-content:center;gap:12px;box-shadow:0 10px 0 -2px #ffffff40,0 20px 0 -6px #ffffff20;animation:deal .3s ease-out}
+@keyframes deal{from{transform:translateY(24px) rotate(2deg)}}
+.card .big{font-size:clamp(27px,5.2vw,40px)}
+.card small{font-size:17px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two button{min-height:230px;border-radius:26px;color:var(--dark);font:400 clamp(23px,4.4vw,34px)/1.12 "Lilita One",sans-serif;padding:20px}
+.two span{display:block;font:700 16px Figtree,sans-serif;margin-top:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}.acts .main{flex:1 1 190px}
+.who{margin-top:28px}.who h2{font-size:20px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--dark)}
+.chips b{color:var(--yellow);margin-left:6px}.chips [aria-pressed=true] b{color:#a52a20}
+@media(max-width:480px){.two.wyr{grid-template-columns:1fr}.two.wyr button{min-height:150px}.lv{width:100%}.lv button{flex:1}}
+</style>
+<div class="wrap"><div class="top"><a href="#home">Back to all games</a><div class="lv" id="lv" role="group" aria-label="Card levels"></div></div>
+<h1 id="gt"></h1><p class="rule" id="gr"></p><div id="stage" aria-live="polite"></div></div>
+</main>
+<style>footer{padding-block:22px;color:var(--soft);font-size:15px;background:var(--deep)}</style>
+<footer><div class="wrap">For adults. Anyone can skip any card, no reason needed. Names and scores stay in this browser.</div></footer>
+
+<script>
+{
+// ---------- Cards: add, change or remove lines freely. {p} becomes another player's name. ----------
+const DECKS={
+truth:{
+mild:["What's the most childish thing you still do?","What's the last lie you told, and who to?","What's a popular thing you secretly can't stand?","What's the most money you've wasted on something useless?","Which app would you be most embarrassed to show your screen time for?","What's the worst present you've ever given someone?","What's the pettiest reason you've stopped talking to someone?","What did you believe for far too long before finding out it was wrong?","What's the weirdest thing you do when you're home alone?","Which film or song makes you cry every time?","What's the worst job you've ever had, and how did it end?","What's something you pretend to understand but don't?","What's the longest you've gone without showering?","What's your most irrational fear?","Which of your own habits would drive you mad in someone else?","What would you do first if you were invisible for a day?","What's the most trouble you ever got into at school?","What's the worst haircut or outfit you were once proud of?","If you had to swap lives with someone here for a week, who would it be?","What was your first impression of {p}?","What's a compliment you've never forgotten?","What's the worst meal you've ever cooked for other people?","What would your parents still be shocked to find out?","What do you spend far too much time thinking about?"],
+cheeky:["What's the most embarrassing message you've sent to the wrong person?","Have you ever read someone else's messages? What did you find?","What's the worst date you've ever been on?","Who was your most embarrassing crush?","What's the pettiest thing you've done after a break-up?","How far back have you scrolled on a crush's profile?","What's the biggest red flag you've happily ignored?","What's the worst excuse you've used to get out of a date?","What would your last ex say is your worst habit?","Have you ever pretended to be asleep to avoid someone? Who?","What's the drunkest you've ever been, and what do you remember of it?","Which person here would you least want to share a bathroom with?","Have you ever fancied a friend's partner?","What's the worst thing you've done at work without being caught?","What's in your search history that you'd hate to explain?","What's the cheesiest line you've used that actually worked?","Have you ever ghosted someone who didn't deserve it?","What's a secret you've kept from a partner?","Who here would you call to help cover up a mistake?","Who here gives the worst advice?","What's the rudest thing you've ever thought about {p}'s cooking, clothes or driving?","Have you ever got back with an ex? Was it a mistake?","What's the most desperate thing you've done for attention?","Have you ever faked liking someone's family?"],
+spicy:["What's your biggest turn-on that has nothing to do with looks?","What instantly kills the mood for you?","Where's the most unusual place you've had sex?","What's the shortest time you've known someone before sleeping with them?","What's a fantasy you've never told anyone about?","Have you ever been caught in the act? By whom?","What's the best kiss you've ever had?","Have you ever sent a nude? Did you regret it?","What's your most awkward bedroom story?","Have you ever faked an orgasm?","Lights on or lights off, and why?","What's something you'd like to try but haven't dared to suggest?","Have you ever had a friend with benefits? How did it end?","Have you ever thought about someone else at the wrong moment?","What's the naughtiest thing you've done at work?","What's the most adventurous thing you've bought for the bedroom?","What part of your body do you like being kissed most?","Have you ever had a threesome, or would you?","What's the worst thing someone has said to you in bed?","Have you ever had a dream about someone in this room?","What's the longest dry spell you've had?","What song would be on your bedroom playlist?","What's one thing people get wrong about you in bed?","Which celebrity would get a free pass?"]},
+dare:{
+mild:["Speak in an accent of {p}'s choice until your next turn.","Do your best impression of {p} until someone guesses who it is.","Let the group choose your profile picture for the next 24 hours.","Sing everything you say until your next turn.","Do 15 squats while reciting the alphabet backwards.","Give a one-minute wedding toast to {p}.","Sell the nearest object to the group like a TV shopping host.","Dance for 30 seconds without any music.","Eat a spoonful of any sauce the group chooses, allergies aside.","Show the oldest photo of yourself on your phone.","Hold a plank while the group asks you three quick questions.","Swap one item of outer clothing with {p} for three rounds.","Tell a joke. If nobody laughs, tell another.","Call a friend and sing Happy Birthday, whatever the date.","Narrate everything {p} does for the next two minutes like a nature documentary.","Walk across the room like a supermodel, with a turn at the end.","Draw a portrait of {p} in 30 seconds with your eyes closed.","Talk about potatoes for one minute without pausing.","Act out your morning routine at double speed.","Let the group pick a word you can't say for the rest of the game.","Compliment everyone here without repeating yourself.","Balance something on your head until your next turn.","Do your best evil laugh, then your best fake cry.","Fetch the next round of drinks or snacks for everyone."],
+cheeky:["Read out the last message you sent, exactly as written.","Let {p} write a harmless text to a contact you both agree on, then send it.","Read your last five searches out loud.","Give a dramatic reading of the most boring email in your inbox.","Do your best seductive walk to the fridge and back.","Try to flirt with a piece of furniture for one minute.","Let the group write your dating profile, then read it out with conviction.","Show the group the most embarrassing photo of yourself on your phone.","Text someone \"I know what you did\" and wait ten minutes before explaining.","Do an air guitar solo with full commitment, on your knees if possible.","Let {p} restyle your hair. It stays that way for the rest of the game.","Use your best pick-up line on {p}.","Reveal the oldest unanswered message on your phone.","Act out how you behave when you're very drunk.","Read a food order as if it were a love letter.","Let the group go through your most recent emojis and explain each one.","Tell the group who here you'd choose as a flatmate, and who you wouldn't.","Do your best impression of yourself on a first date.","Leave a friend a voice message about how much you love cheese.","Break up with {p} as dramatically as you can.","Give {p} a completely made-up palm reading.","Post a selfie taken by {p} to your story, or show everyone your last ten photos.","Pretend to be a waiter and take an order from everyone in the group.","Do your best slow-motion beach run."],
+spicy:["Do your best 30-second striptease, removing only one item.","Whisper something filthy to {p}, if they're up for it.","Give {p} a two-minute shoulder massage, if they'd like one.","Read a shopping list out loud in your sexiest voice.","Demonstrate your best kissing technique on your own hand.","Keep eye contact with {p} for one minute without laughing.","Take off one item of clothing for the next three rounds.","Describe your ideal night in three sentences, leaving nothing to guess.","Slow dance with {p} for one song, if they say yes.","Fake an orgasm as convincingly as you can.","Show the group your signature seduction move.","Kiss {p} on the cheek, neck or hand. They choose which, or none.","Give a chair a lap dance for 30 seconds.","Read out the flirtiest message you've written that you're willing to share.","Act out a romantic film scene with {p}, stopping just before the kiss.","Eat a piece of fruit as suggestively as possible.","Tell {p} the most attractive thing about them.","Invent a bedroom nickname for everyone in the group.","Rate your own flirting out of ten, then prove it on {p}.","Send your partner or a willing flirt a message that starts with \"Tonight I want\".","Say three words that describe you in bed. The group may ask one question.","Do a body roll. Repeat until the group approves.","Let {p} feed you something while you're blindfolded, if you both agree.","Mime your favourite position using only two fingers."]},
+never:{
+mild:["fallen asleep at the cinema","pretended to know a song and mumbled along","regifted a present","lied about my age","missed a flight or train through my own fault","eaten food that fell on the floor in front of guests","locked myself out","walked into a glass door","cried at an advert","laughed at a completely wrong moment","waved back at someone who wasn't waving at me","called in sick when I was fine","googled myself","clogged someone else's toilet and said nothing","broken something and blamed someone else","worn the same underwear two days running","forgotten someone's name while introducing them","got lost and refused to admit it"],
+cheeky:["stalked an ex's new partner online","sent a screenshot to the person it was about","kissed someone whose name I didn't know","been thrown out of a bar or club","drunk-texted an ex","gone on a date just for the free food","read my partner's messages","snogged two people on the same night","used a fake name with someone I met","been on a date with someone from work","thrown up in a taxi","pretended to be single, or pretended not to be","woken up with no idea where I was","ghosted someone after a great date","had a crush on a friend's sibling","faked a phone call to escape a conversation","gone skinny dipping","lied to someone in this room"],
+spicy:["had a one-night stand","had sex in a public place","sent a nude","been walked in on","used handcuffs or a blindfold","had sex in a car","faked an orgasm","slept with an ex after breaking up","had a friend with benefits","joined the mile-high club","slept with a colleague","been to a strip club","called someone the wrong name in bed","had a threesome","tried role play","fancied someone in this room","recorded a private video with a partner","had to hide from someone in a bedroom"]},
+rather:{
+mild:[["Always be 20 minutes late","Always be two hours early"],["Give up coffee forever","Give up alcohol forever"],["Know when you'll die","Know how you'll die"],["Only whisper","Only shout"],["Have no internet for a month","Have no hot water for a month"],["Speak every language","Play every instrument"],["Never eat cheese again","Never eat chocolate again"],["Live without music","Live without films and series"],["Fight one horse-sized duck","Fight a hundred duck-sized horses"],["Have to dance to every song you hear","Have to sing along to every song you hear"],["Repeat your school years","Skip straight to age 65"],["Have a personal chef","Have a personal driver"],["Travel only to the past","Travel only to the future"],["Always have wet socks","Always have a stone in your shoe"]],
+cheeky:[["Have your search history made public","Have your chat history made public"],["Go to dinner with your ex","Go to dinner with your boss"],["Accidentally like a crush's five-year-old photo","Accidentally send them a screenshot of your chat"],["Always say what you think","Never speak again"],["Date someone with terrible breath","Date someone with a terrible laugh"],["Be dumped by text","Be dumped in front of your family"],["Have your parents choose your partner","Have your friends choose your partner"],["Relive your worst date","Relive your worst hangover"],["Share a tent with your ex for a week","Share one with your in-laws for a week"],["Know everyone's opinion of you","Never know anyone's"],["Be stuck in a lift with {p}","Be stuck in a lift with a stranger who won't stop talking"],["Have a partner who is a brilliant cook","Have a partner who is a brilliant dancer"],["Cry on every first date","Laugh at every funeral"],["Get a tattoo chosen by {p}","Get a haircut chosen by {p}"]],
+spicy:[["Give up sex for a year","Give up your phone for a year"],["Have great sex and terrible conversation","Have terrible sex and great conversation"],["Be walked in on by your parents","Walk in on your parents"],["Always have the lights on","Always have the lights off"],["Only have sex in the morning","Only have sex at night"],["Send a nude to your boss","Send one to the family group chat"],["Never kiss again","Never have oral sex again"],["Have a very loud partner","Have a completely silent partner"],["Have sex on the beach","Have sex in the snow"],["Be tied up","Do the tying"],["Have your partner laugh in bed","Have your partner fall asleep"],["Have one amazing night","Have a year of decent ones"],["Read your partner's fantasies","Have your partner read yours"],["Have a quickie every day","Have one long night a month"]]},
+likely:{
+mild:["survive a zombie apocalypse","become famous by accident","forget their own birthday","cry at a children's film","get lost with the map open","spend all their money in a day","adopt ten animals","fall asleep first tonight","move abroad without telling anyone","win a reality show","laugh at their own joke before finishing it","arrive late to their own wedding","believe a fake news story","eat something that's clearly gone off","start a cult by accident","argue with a self-checkout"],
+cheeky:["text their ex tonight","get thrown out of a club","marry someone after three weeks","talk their way out of a speeding fine","have a secret second social media account","flirt to get a free drink","end up in jail for something stupid","lose their phone on a night out","date two people at once","fall for a scam","start a fight over a board game","ghost someone and then bump into them","lie about their job on a date","get a tattoo they regret","tell everyone's secrets after three drinks","get back with a terrible ex"],
+spicy:["have a one-night stand on holiday","have a drawer nobody should open","send a nude to the wrong person","have sex in a public place","join the mile-high club","be the loudest in bed","suggest strip poker","have the longest list of exes","sleep with their boss","have a secret kink","go to a swingers' party out of curiosity","have a friend with benefits right now","kiss someone in this group","get caught in the act","write erotic fiction under a fake name","fall in love after one night"]}};
+
+const GAMES={
+"truth-or-dare":["Truth or Dare","Pick one, then do it. Don't like the card? Swap it.","coral"],
+"never-have-i-ever":["Never Have I Ever","Read it out. Everyone who has done it gets a point, or takes a sip.","yellow"],
+"would-you-rather":["Would You Rather","Everyone picks a side. Tap an option once for each vote.","pink"],
+"most-likely-to":["Most Likely To","Count to three and point at someone. Tap the person with the most fingers.","teal"]};
+const LV=["mild","cheeky","spicy"],KEY="party-games-1",$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rnd=n=>Math.floor(Math.random()*n);
+const fresh=()=>({players:[1,2,3,4].map(i=>({n:"Player "+i,never:0,likely:0})),lv:["mild","cheeky"],used:{},turn:0,tod:null,never:null,did:[],rather:null,votes:[0,0],likely:null,picked:null});
+let S=fresh(),angle=0,winner=-1,spinning=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const name=i=>S.players[i].n.trim()||"Player "+(i+1);
+const other=not=>{let i=rnd(S.players.length);while(i===not)i=rnd(S.players.length);return name(i)};
+
+function draw(deck,not=-1){
+  const all=S.lv.flatMap(l=>DECKS[deck][l].map((_,i)=>l+":"+i));
+  let used=S.used[deck]||[],left=all.filter(x=>!used.includes(x));
+  if(!left.length){used=used.filter(x=>!all.includes(x));left=all}
+  const id=left[rnd(left.length)];S.used[deck]=[...used,id];
+  const [l,i]=id.split(":"),p=other(not),f=t=>t.replaceAll("{p}",()=>p),c=DECKS[deck][l][i];
+  return Array.isArray(c)?c.map(f):f(c);
+}
+
+// ---------- Home: players and bottle ----------
+function seats(){
+  const n=S.players.length;
+  $("seats").innerHTML=S.players.map((_,i)=>{const a=i/n*2*Math.PI;return `<div class="seat${i===winner?" on":""}" style="left:${50+42*Math.sin(a)}%;top:${50-43*Math.cos(a)}%">${esc(name(i))}</div>`}).join("");
+}
+function players(){
+  $("plist").innerHTML=S.players.map((p,i)=>`<div class="pl"><input id="p${i}" data-i="${i}" maxlength="16" autocomplete="off" aria-label="Name of player ${i+1}" value="${esc(p.n)}">${S.players.length>2?`<button data-del="${i}" aria-label="Remove ${esc(name(i))}">×</button>`:""}</div>`).join("");
+  $("add").hidden=S.players.length>=12;clearSpin();
+}
+function clearSpin(){winner=-1;$("res").textContent="";$("give").hidden=true;seats()}
+$("plist").addEventListener("input",e=>{S.players[e.target.dataset.i].n=e.target.value;save();seats()});
+$("plist").addEventListener("focusin",e=>{if(e.target.matches("input"))e.target.select()});
+$("plist").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined||spinning)return;S.players.splice(d,1);S.turn=0;S.did=[];S.picked=null;S.tod=null;save();players();$("add").focus()});
+$("add").onclick=()=>{if(spinning)return;S.players.push({n:"Player "+(S.players.length+1),never:0,likely:0});save();players();$("p"+(S.players.length-1)).focus()};
+$("spin").onclick=()=>{
+  if(spinning)return;clearSpin();spinning=true;$("spin").disabled=true;
+  const n=S.players.length,w=rnd(n),step=360/n,target=w*step+(Math.random()-.5)*step*.5;
+  angle+=1440+((target-angle)%360+360)%360;$("bottle").style.transform=`rotate(${angle}deg)`;
+  setTimeout(()=>{spinning=false;$("spin").disabled=false;winner=w;seats();$("res").textContent=name(w)+", it's you!";$("give").hidden=false},matchMedia("(prefers-reduced-motion:reduce)").matches?50:3450);
+};
+$("give").onclick=()=>{S.turn=winner;S.tod=null;save();location.hash="truth-or-dare"};
+
+// ---------- Card games ----------
+const bg=c=>`style="background:var(--${c})"`;
+const chips=(title,key,on)=>`<div class="who"><h2>${title}</h2><div class="chips">${S.players.map((p,i)=>`<button id="c${i}" data-a="${key}" data-i="${i}" aria-pressed="${on(i)}">${esc(name(i))}<b>${p[key]}</b></button>`).join("")}</div></div>`;
+const acts=(...b)=>`<div class="acts">${b.map(([a,t],i)=>`<button id="b-${a}" data-a="${a}"${i?"":' class="main"'}>${t}</button>`).join("")}</div>`;
+const VIEW={
+"truth-or-dare"(){
+  S.turn%=S.players.length;const who=esc(name(S.turn));
+  if(!S.tod)return `<h2 style="font-size:28px;margin-bottom:16px">${who}, your choice</h2><div class="two"><button id="b-truth" data-a="truth" ${bg("pink")}>Truth</button><button id="b-dare" data-a="dare" ${bg("coral")}>Dare</button></div>`+acts(["pass","Skip to next player"]);
+  const k=S.tod.k;return `<div class="card" ${bg(k==="truth"?"pink":"coral")}><small>${k==="truth"?"Truth":"Dare"} for ${who}</small><p class="big">${esc(S.tod.t)}</p></div>`+acts(["pass","Done, next player"],["swap","Swap card"])},
+"never-have-i-ever"(){S.never??=draw("never");return `<div class="card" ${bg("yellow")}><small>Never have I ever</small><p class="big">${esc(S.never)}.</p></div>`+acts(["nextnever","Next card"])+chips("Who has?","never",i=>S.did.includes(i))},
+"would-you-rather"(){S.rather??=draw("rather");return `<div class="two wyr">${S.rather.map((t,i)=>`<button id="v${i}" data-a="vote" data-i="${i}" ${bg(i?"teal":"pink")}>${esc(t)}<span>${S.votes[i]} ${S.votes[i]===1?"vote":"votes"}</span></button>`).join("")}</div>`+acts(["nextrather","Next question"],["clear","Clear votes"])},
+"most-likely-to"(){S.likely??=draw("likely");return `<div class="card" ${bg("teal")}><small>Who is most likely to</small><p class="big">${esc(S.likely)}?</p></div>`+acts(["nextlikely","Next card"])+chips("Who got picked?","likely",i=>S.picked===i)}};
+const ACT={
+truth(){S.tod={k:"truth",t:draw("truth",S.turn)}},dare(){S.tod={k:"dare",t:draw("dare",S.turn)}},
+swap(){S.tod.t=draw(S.tod.k,S.turn)},pass(){S.turn=(S.turn+1)%S.players.length;S.tod=null},
+nextnever(){S.never=draw("never");S.did=[]},never(i){const on=S.did.includes(i);S.players[i].never+=on?-1:1;S.did=on?S.did.filter(x=>x!==i):[...S.did,i]},
+nextrather(){S.rather=draw("rather");S.votes=[0,0]},vote(i){S.votes[i]++},clear(){S.votes=[0,0]},
+nextlikely(){S.likely=draw("likely");S.picked=null},likely(i){if(S.picked!==null)S.players[S.picked].likely--;S.picked=S.picked===i?null:i;if(S.picked!==null)S.players[i].likely++}};
+let shown="";
+function show(){
+  const id=location.hash.slice(1),g=GAMES[id];$("home").hidden=!!g;$("game").hidden=!g;
+  if(id!==shown){scrollTo(0,0);shown=id}
+  if(!g){players();return}
+  $("gt").textContent=g[0];$("gr").textContent=g[1];
+  $("lv").innerHTML=LV.map(l=>`<button id="l-${l}" data-l="${l}" aria-pressed="${S.lv.includes(l)}">${l[0].toUpperCase()+l.slice(1)}</button>`).join("");
+  const f=document.activeElement?.id,old=$("stage").querySelector(".card .big")?.textContent;
+  $("stage").innerHTML=VIEW[id]();save();
+  const c=$("stage").querySelector(".card");if(c&&c.querySelector(".big").textContent===old)c.style.animation="none";
+  if(f)($(f)||$("b-pass"))?.focus({preventScroll:true});
+}
+$("stage").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){ACT[b.dataset.a](+b.dataset.i);show()}});
+$("lv").addEventListener("click",e=>{const l=e.target.dataset.l;if(!l)return;
+  const n=S.lv.includes(l)?S.lv.filter(x=>x!==l):LV.filter(x=>x===l||S.lv.includes(x));
+  if(!n.length)return;S.lv=n;
+  // Unanswered cards are redrawn so the new level applies at once.
+  if(S.tod)S.tod.t=draw(S.tod.k,S.turn);if(!S.did.length)S.never=null;if(!S.votes[0]&&!S.votes[1])S.rather=null;if(S.picked===null)S.likely=null;show()});
+addEventListener("hashchange",show);
+const start=d=>{try{d=d?.players?d:JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d?.players?.length>1)S={...S,...d};show()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

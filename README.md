@@ -6,6 +6,7 @@ Small web apps that run in the browser. Nothing to install and no build step.
 - `tuner/`: Tuner for guitar, bass, ukulele, violin and more, or any note; uses the microphone
 - `pdf-pages/`: PDF page workbench, for reordering, merging and splitting pages
 - `scanner/`: Document scanner, turns photos or the live camera picture into a clean PDF
+- `party/`: Party games for adults, on one shared phone
 - `qr/`: QR code maker, for links, text, Wi-Fi and contacts
 
 `index.html` lists all the tools. To add one, put it in its own folder with an
