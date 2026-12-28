@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guitar tuner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#eda945,#2b1308);--ink:light-dark(#2b1308,#fbe6c4);--soft:light-dark(#5c2c0e,#d9b184);--ok:light-dark(#04564a,#5fd6bd);--okt:light-dark(#fff,#0b2a24);--wood:light-dark(#7a3410,#4a200d)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 Gabarito,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(3vw,16px)}
+h1{margin:0;font-size:24px;line-height:1.1}
+a{color:inherit;display:flex;align-items:center;min-height:44px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;text-align:center}
+#dial{width:min(620px,100%,78vh);display:block}
+#ndl{transform-origin:200px 200px;transition:transform .12s linear}
+#note{font-size:clamp(64px,13vh,120px);font-weight:700;line-height:1;margin-top:0}
+#msg{font-size:clamp(22px,4vh,32px);font-weight:600;min-height:1.4em}
+#info{color:var(--soft);min-height:1.4em;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.ok #note,.ok #msg{color:var(--ok)}.ok #ndl{stroke:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
+.acts button{min-height:52px;padding:0 24px;border-radius:26px;border:2px solid var(--ink);font-weight:600}
+#go{background:var(--ink);color:var(--bg)}
+nav{background:var(--wood);color:#fff;display:grid;grid-template-columns:repeat(6,1fr);padding:0 max(3vw,8px);flex:none}
+nav button{position:relative;height:clamp(110px,22vh,170px);display:grid;justify-items:center;align-content:center;gap:2px}
+nav button::before{content:"";position:absolute;top:0;bottom:0;width:var(--w);background:#f3dcb4}
+nav b{position:relative;width:min(64px,13vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#f3dcb4;color:#2b1308;font-size:24px;line-height:1}
+nav button[aria-pressed=true] b{outline:4px solid #fff;outline-offset:3px}
+nav button.done b{background:#04564a;color:#fff}
+@media(prefers-reduced-motion:reduce){#ndl{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Guitar tuner</h1><a href="../">All tools</a></header>
+<main id="m">
+<svg id="dial" viewBox="0 0 400 213" role="img" aria-label="Tuning dial"><g id="tick" stroke="currentColor" stroke-linecap="round"></g><path id="ndl" d="M200 200V52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="200" r="11" fill="currentColor"/><g fill="currentColor" font-size="17"><text x="14" y="200">Low</text><text x="386" y="200" text-anchor="end">High</text></g></svg>
+<div id="note">–</div>
+<div id="msg" role="status">Tap Start, then pluck a string</div>
+<div id="info"></div>
+<div class="acts"><button id="go">Start</button><button id="tone" hidden>Play this note</button></div>
+</main>
+<nav id="str" aria-label="Strings. Tap one to tune only that string"></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* standard tuning, thickest string first */
+const S=[['E',82.407,7],['A',110,6],['D',146.832,5],['G',195.998,4],['B',246.942,3],['E',329.628,2]];
+let ctx=null,an=null,stream=null,buf=null,lock=-1,done=new Set(),hist=[],seen=0,good=0,last=0,mute=0,loop=0,wake=null;
+$('tick').innerHTML=Array.from({length:21},(_,i)=>{const a=(i-10)*6*Math.PI/180,L=i===10?34:i%5===0?24:12,p=r=>(200+r*Math.sin(a)).toFixed(1)+' '+(200-r*Math.cos(a)).toFixed(1);return`<path stroke-width="${i===10?7:i%5===0?4:2.5}" d="M${p(180)}L${p(180-L)}"/>`}).join('');
+$('str').innerHTML=S.map(([n,f,w],i)=>`<button data-i="${i}" style="--w:${w}px" aria-pressed="false" aria-label="String ${6-i}, ${n}"><b>${n}</b></button>`).join('');
+const btn=[...$('str').children];
+const full=i=>S[i][0]==='B'?'B (German H)':S[i][0];
+
+/* pitch by normalised autocorrelation: first strong repeat of the wave */
+function pitch(x,rate){
+ const n=x.length;let e=0;for(const v of x)e+=v*v;if(Math.sqrt(e/n)<.004)return 0;
+ const lo=Math.floor(rate/420),hi=Math.min(n>>1,Math.ceil(rate/55)),W=n-hi,r=new Float32Array(hi+2);
+ let a=0,b=0;for(let i=0;i<W;i++)a+=x[i]*x[i];b=a;
+ for(let t=1;t<=hi;t++){b+=x[t+W-1]**2-x[t-1]**2;let s=0;for(let i=0;i<W;i++)s+=x[i]*x[i+t];r[t]=2*s/(a+b||1)}
+ let t=1;while(t<hi&&r[t]>0)t++;
+ const pk=[];let best=0;for(t=Math.max(t,lo);t<hi;t++)if(r[t]>r[t-1]&&r[t]>=r[t+1]&&r[t]>0){pk.push(t);best=Math.max(best,r[t])}
+ if(best<.8)return 0;const p=pk.find(q=>r[q]>.92*best),y0=r[p-1],y1=r[p],y2=r[p+1],d=y0-2*y1+y2;
+ return rate/(p+(d?(y0-y2)/(2*d):0))}
+const cents=(f,g)=>1200*Math.log2(f/g);
+
+function show(f){
+ let i=lock;if(i<0){i=0;for(let k=1;k<6;k++)if(Math.abs(cents(f,S[k][1]))<Math.abs(cents(f,S[i][1])))i=k}
+ const c=cents(f,S[i][1]),ok=Math.abs(c)<=5;
+ if(i!==last){last=i;good=0}good=ok?good+1:0;if(good>=6)done.add(i);
+ $('m').classList.toggle('ok',ok);$('note').textContent=S[i][0];
+ $('ndl').style.transform=`rotate(${Math.max(-60,Math.min(60,c*1.2))}deg)`;
+ $('msg').textContent=ok?'In tune':c<0?(c<-50?'Much too low, tighten':'Too low, tighten a little'):(c>50?'Much too high, loosen':'Too high, loosen a little');
+ $('info').textContent=`String ${6-i}, ${full(i)}: ${f.toFixed(1)} Hz, target ${S[i][1].toFixed(1)} Hz`;
+ mark(i)}
+function mark(i){btn.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);b.classList.toggle('done',done.has(k))})}
+function idle(){$('m').classList.remove('ok');$('note').textContent=lock<0?'–':S[lock][0];$('msg').textContent=stream?(lock<0?'Pluck a string':'Pluck string '+(6-lock)):'Tap Start, then pluck a string';$('info').textContent=lock<0?'':'Listening only for '+full(lock)+'. Tap it again for all strings';$('ndl').style.transform='rotate(0deg)';$('tone').hidden=lock<0;mark(lock)}
+function tick(){
+ if(!stream)return;const now=performance.now();
+ if(now>mute){an.getFloatTimeDomainData(buf);const f=pitch(buf,ctx.sampleRate);
+  if(f){if(hist.length&&Math.abs(cents(f,hist[hist.length-1]))>80)hist=[];hist.push(f);if(hist.length>7)hist.shift();if(hist.length>=3){show([...hist].sort((a,b)=>a-b)[hist.length>>1]);seen=now}}
+  else if(seen&&now-seen>2500){seen=0;hist=[];idle()}}}
+const audio=async()=>{ctx??=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')await ctx.resume()};
+async function start(){
+ $('go').disabled=true;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw{name:'none'};
+  const got=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  stream=got;await audio();an=ctx.createAnalyser();an.fftSize=4096;buf=new Float32Array(4096);ctx.createMediaStreamSource(stream).connect(an);
+  stream.getAudioTracks()[0].onended=stop;loop=setInterval(tick,60);$('go').textContent='Stop';idle();
+  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+ }catch(e){stop();$('msg').textContent=e?.name==='NotAllowedError'?'The microphone is blocked':'No microphone available';$('info').textContent=e?.name==='NotAllowedError'?'Allow it for this page in the browser settings, then tap Start':''}
+ $('go').disabled=false}
+function stop(){clearInterval(loop);stream?.getTracks().forEach(t=>t.stop());stream=null;an=null;hist=[];seen=0;wake?.release?.().catch(()=>{});wake=null;$('go').textContent='Start';idle()}
+$('go').onclick=()=>stream?stop():start();
+$('str').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;lock=lock===i?-1:i;hist=[];seen=0;good=0;idle()};
+$('tone').onclick=async()=>{await audio();const t=ctx.currentTime,f=S[lock][1],g=ctx.createGain();mute=performance.now()+2300;hist=[];g.connect(ctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+2.1);
+ [1,.6,.4,.25,.12].forEach((a,k)=>{const o=ctx.createOscillator(),h=ctx.createGain();o.frequency.value=f*(k+1);h.gain.value=a*.5;o.connect(h).connect(g);o.start(t);o.stop(t+2.2)})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stop()});
+}
+</script>
+</body>
+</html>
