@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hot Soup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito-ext.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#123c46;color:#fff4df;font:clamp(16px,1.5vw,26px)/1.35 Gabarito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;border-radius:.8em;min-height:44px;padding:.45em 1.1em;cursor:pointer;background:#0b2a31d9}
+button:hover{background:#0b2a31}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+a{color:inherit;min-height:44px;display:flex;align-items:center;background:#0b2a31d9;border-radius:.8em;padding:0 1.1em;text-decoration:none}
+.go,.go:hover{background:#ffc933;color:#1c1408;font-weight:800;font-size:1.25em}
+#top{position:fixed;right:1.2vw;top:1.2vw;display:flex;gap:.5em;z-index:3}
+.over{position:fixed;inset:0;display:grid;place-items:center;padding:3vmin;z-index:2;overflow:auto}
+#lobby>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:2.4vw;width:min(1280px,94vw);background:#0b2a31ee;border-radius:2vw;padding:2.6vw}
+h1{margin:0;font-size:clamp(44px,6.4vw,110px);line-height:.95}h2{margin:0;font-size:1.5em;line-height:1.1}
+p{margin:.5em 0 0;max-width:46ch}
+#qr{background:#fff;border-radius:1vw;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#123c46;text-align:center}#qr svg{width:100%;height:auto;display:block}
+.join{display:grid;gap:.5em;text-align:center;align-content:start;font-size:.95em}
+#room{font-size:2.6em;font-weight:800;letter-spacing:.16em;margin-right:-.16em;line-height:1}
+#who{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:1.1em 0;padding:0;list-style:none}
+#who li{border-radius:.8em;padding:.5em .8em;min-height:3.4em;display:flex;flex-direction:column;justify-content:center;background:#ffffff14;line-height:1.2}
+#who li.in{background:#fff4df;color:#1c1408;font-weight:700}#who li.off{opacity:.5}
+#who span{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.25em}#who b{background:var(--c);color:#1c1408;border-radius:.4em;padding:0 .5em;font-size:.8em}
+label{display:flex;align-items:center;gap:.6em;margin-bottom:.9em;cursor:pointer}input{width:1.4em;height:1.4em;accent-color:#ffc933;margin:0;flex:none}
+#msg>div{background:#0b2a31ee;border-radius:2vw;padding:2.4vw 3.4vw;text-align:center;width:min(1100px,94vw)}#msg p{margin:.4em auto 0}
+#msg .n{font-size:clamp(60px,9vw,150px);font-weight:800;line-height:1;color:#ffc933}
+#blame{list-style:none;padding:0;margin:.7em 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.4em}
+#map{padding:7em 1em 2.2em}.line{position:relative;height:1.5em;border-radius:.75em;background:#0008}.line i{position:absolute;font-style:normal}.town{top:0;bottom:0;border-right:3px solid #0b2a31}.town:first-child{border-radius:.75em 0 0 .75em}.town span{position:absolute;top:1.7em;left:.2em;font-size:.72em;white-space:nowrap;opacity:.85}
+.way{top:-.35em;height:.35em;left:0;background:#ffc933;border-radius:.2em}
+.fl{bottom:0;height:3.2em;width:3px;margin-left:-1.5px;background:#fff4df}.fl::before{content:'';position:absolute;left:3px;top:0;width:1.5em;height:1em;background:linear-gradient(#fff 50%,#dc143c 50%)}.fl.last{height:4.7em}.fl.best,.fl.was{height:6.3em;background:#ffc933}.fl.best::before,.fl.was::before{background:#ffc933}.fl b{position:absolute;left:2.4em;top:-.1em;background:#0b2a31;border-radius:.3em;padding:0 .3em;line-height:1.3;white-space:nowrap;font-size:.85em}.fl.left b{left:auto;right:.6em}
+.me{bottom:.9em;margin-left:-2.1em;z-index:2;display:grid;justify-items:center}.me canvas{width:4.4em;height:5.2em;display:block;filter:drop-shadow(0 0 2px #fff)}.me b{position:absolute;bottom:-3.3em;background:#ffc933;color:#1c1408;border-radius:.4em;padding:0 .5em;white-space:nowrap;font-size:.85em}
+.acts{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;margin-top:1.1em}
+#snd,#kb{z-index:3;background:#0b2a3199}#snd>div,#kb>div{background:#0b2a31;border:2px solid #ffffff30;border-radius:1.6vw;padding:2vw 2.6vw;width:min(860px,94vw)}
+#list,#klist{list-style:none;margin:1em 0;padding:0;display:grid;gap:.5em}#list li,#klist li{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .7em;background:#ffffff14;border-radius:.8em;padding:.5em .7em}#list b,#klist b{background:var(--c);color:#1c1408;border-radius:.5em;padding:.15em .7em;min-width:4.6em;text-align:center}#list span,#klist span{flex:1;min-width:8em}#list button,#klist button{background:#fff4df;color:#1c1408;font-weight:600}#list .rec,#klist .rec{background:#e0333f;color:#fff}#rmsg{min-height:1.4em;color:#ffc933}
+.menu{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.6em}.menu .go{flex:1 1 100%}.menu button:not(.go){background:#ffffff1f;flex:1}.acts button:not(.go){background:#ffffff1f}
+#keys{opacity:.8;font-size:.85em}
+#touch{position:fixed;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 10px max(10px,env(safe-area-inset-bottom))}
+#touch button{height:clamp(64px,13vh,130px);background:var(--c);color:#1c1408;font-weight:800;font-size:clamp(18px,3vw,32px);touch-action:none;box-shadow:inset 0 -8px 0 #0003}#touch button.on{filter:brightness(1.2);box-shadow:inset 0 6px 0 #0004}
+@media(max-width:760px){#lobby>div{grid-template-columns:minmax(0,1fr);padding:20px;border-radius:20px}.join{grid-row:1}#qr{width:min(220px,60vw);margin:auto}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+<div id="top"><button id="mute" aria-pressed="false">Sound on</button><button id="full">Full screen</button><a href="../">All tools</a></div>
+<div id="touch" hidden></div>
+<section class="over" id="lobby"><div><div><h1>Hot Soup</h1><p>One stork, one bowl of beetroot soup, up to four players. Everyone gets only some of its moves, so talk to each other. Catch ingredients on the way: six of them earn an extra bowl, up to six bowls.</p>
+<ul id="who"></ul><label><input type="checkbox" id="mix">Swap the moves at every new stage (harder)</label><div class="menu"><button class="go" id="start">Start</button><button id="kopen">Change keys</button><button id="open">Record sounds</button></div><p id="keys">Without phones: ↑ jump, ↓ duck, → dash, space catch</p></div>
+<div class="join"><h2 id="jh">Join with your phone</h2><div id="qr">Connecting…</div><span id="how">Scan the code, or open<br><b id="url"></b><br>and type</span><span id="room">····</span></div></div></section>
+<section class="over" id="snd" hidden><div><h2>Your own sounds</h2><p id="swhy">Record a sound for each move here, or on the phone of the player who has that move.</p><ul id="list"></ul><p id="rmsg" role="status"></p><div class="acts"><button class="go" id="shut">Done</button></div></div></section>
+<section class="over" id="kb" hidden><div><h2>Keys</h2><p>Choose a move, then press the key you want for it. Several people can share one keyboard.</p><ul id="klist"></ul><div class="acts"><button class="go" id="kshut">Done</button><button id="kreset">Back to the normal keys</button></div></div></section>
+<section class="over" id="msg" hidden><div><h2 id="mt"></h2><div class="n" id="mn"></div><p id="mp"></p><div id="map" hidden></div><ul id="blame"></ul><div class="acts" id="ma"></div></div></section>
+<script src="lib/peerjs.min.js"></script><script src="net.js"></script><script src="../qr/lib/qrcode.js"></script><script src="game.js"></script>
+<script src="rec.js"></script><script src="audio.js"></script><script src="art.js"></script><script src="main.js"></script>
+</body>
+</html>

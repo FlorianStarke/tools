@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Fingers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#5a1c36;color:#fff4df;font:clamp(16px,1.45vw,25px)/1.35 Gabarito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;border-radius:.8em;min-height:44px;padding:.45em 1.1em;cursor:pointer;background:#1f1420dd}
+button:hover{background:#1f1420}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+a{color:inherit;min-height:44px;display:flex;align-items:center;background:#1f1420dd;border-radius:.8em;padding:0 1.1em;text-decoration:none}
+.go,.go:hover{background:#ffc933;color:#1f1420;font-weight:800;font-size:1.25em}
+#top{position:fixed;right:1.2vw;top:1.2vw;display:flex;gap:.5em;z-index:3}
+.over{position:fixed;inset:0;display:grid;place-items:center;padding:3vmin;z-index:2;overflow:auto}
+#lobby>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:2.4vw;width:min(1280px,94vw);background:#1f1420f2;border-radius:2vw;padding:2.4vw}
+h1{margin:0;font-size:clamp(42px,5.8vw,100px);line-height:.95}h2{margin:0;font-size:1.5em;line-height:1.1}
+p{margin:.5em 0 0;max-width:52ch}
+#qr{background:#fff;border-radius:1vw;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#1f1420;text-align:center}#qr svg{width:100%;height:auto;display:block}
+.join{display:grid;gap:.5em;text-align:center;align-content:start;font-size:.95em}
+#room{font-size:2.4em;font-weight:800;letter-spacing:.16em;margin-right:-.16em;line-height:1}
+#who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin:.9em 0;padding:0;list-style:none}
+#who li{border-radius:.8em;padding:.35em .5em;min-height:4.4em;display:flex;align-items:center;gap:.5em;background:#ffffff14;line-height:1.15;position:relative}
+#who li.free{justify-content:center;color:#fff4dfaa}
+#who li.in{background:#7b2b4a}#who li.hit{background:#c4427a}#who li.off{opacity:.5}
+#who canvas{width:3.4em;height:3.4em;flex:none}#who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who kbd{font:inherit;font-weight:700;background:#fff4df;color:#1f1420;border-radius:.35em;padding:0 .45em}
+#who button{position:absolute;right:0;top:0;min-height:44px;width:44px;padding:0;background:none;font-size:1.3em;line-height:1}
+.menu{display:flex;flex-wrap:wrap;gap:.5em}.menu .go{flex:1 1 100%}.menu button:not(.go){background:#ffffff1f;flex:1}.go:disabled{background:#ffffff2e;color:#fff4dfaa;cursor:default}
+#hint{margin:0 0 .7em;min-height:1.4em}#hint.ask{color:#ffc933;font-weight:700;font-size:1.25em}#who li.free{padding:0}#who li.free button{position:static;width:100%;height:100%;font-size:1em;color:#fff4dfcc;border-radius:.8em}#who li.free button:hover{background:#ffffff1f}#who li.free.ask button{background:#ffc933;color:#1f1420;font-weight:700}
+#who .how{position:static;width:auto;min-height:0;padding:.05em .45em;font-size:1em;font-weight:700;background:#fff4df;color:#1f1420;border-radius:.35em;line-height:1.3}#who .how::before{content:'';position:absolute;inset:0 44px 0 0}#who li.ask .how{background:#ffc933}
+#sng{z-index:3;background:#1f142099}#sng>div{background:#1f1420;border:2px solid #ffffff30;border-radius:1.6vw;padding:2vw 2.6vw;width:min(820px,94vw)}#slist{display:grid;gap:.35em;margin-top:.9em}#slist label{display:flex;align-items:center;gap:.7em;background:#ffffff14;border-radius:.8em;padding:.3em .9em;min-height:44px;cursor:pointer}#slist label:has(:checked){background:#7b2b4a}#slist input{width:1.3em;height:1.3em;margin:0;accent-color:#ffc933;flex:none}
+.btn{display:flex;align-items:center;min-height:44px;padding:.45em 1.1em;border-radius:.8em;background:#ffffff1f;cursor:pointer;position:relative}.btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.btn:focus-within{outline:4px solid #fff;outline-offset:3px}#beat{display:block;width:100%;height:clamp(110px,20vh,200px);margin-top:.8em;background:#ffc933;color:#1f1420;font-weight:800;font-size:1.5em;touch-action:none}#beat.on{background:#fff}#smsg{min-height:1.4em;color:#ffc933}
+#msg>div{background:#1f1420f2;border-radius:2vw;padding:2.2vw 3.2vw;text-align:center;width:min(760px,94vw)}#msg p{margin:.4em auto 0}
+#msg .hand{width:min(17em,42vh);height:min(17em,42vh);margin:0 auto;display:block}@media(min-width:761px){#msg>div:has(.hand){width:min(1120px,94vw);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:2vw;align-items:center}#msg>div:has(.hand)>*{grid-column:1}#msg>div:has(.hand)>#rank{grid-column:2;grid-row:1/4;margin:0}#msg>div:has(.hand)>.acts{grid-column:1/-1}#msg>div:has(.hand)>h2{font-size:2.2em}}#rank{list-style:none;padding:0;margin:1em 0 0;display:grid;gap:.35em;text-align:left}#rank li{display:flex;align-items:center;gap:.7em;background:#ffffff14;border-radius:.7em;padding:.2em .8em}#rank li:first-child{background:#7b2b4a}#rank canvas{width:2.6em;height:2.6em}#rank b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;margin-top:1.1em}.acts button:not(.go){background:#ffffff1f}
+@media(max-width:760px){#lobby>div{grid-template-columns:minmax(0,1fr);padding:20px;border-radius:20px}#who{grid-template-columns:1fr 1fr}#qr{width:min(200px,60vw);margin:auto}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+<div id="top"><button id="mute" aria-pressed="false">Sound on</button><button id="full">Full screen</button><a href="../">All tools</a></div>
+<section class="over" id="lobby"><div><div><h1>Five Fingers</h1><p>One paw on the table, one knife, one button. The knife moves by itself: stab every time the white ring closes and you hear the knock. The first cut only hurts, the second one takes the finger off. Where a finger is gone, nothing can happen. Leave out five stabs and you are a chicken. If it growls and you see a red sign, do not stab. The last one at the table wins.</p>
+<ul id="who"></ul><p id="hint" role="status"></p><div class="menu"><button id="key">Add a player with a key</button><button id="tap">Add a player who taps</button><button id="sopen">Song</button><button class="go" id="start">Start</button></div></div>
+<div class="join"><h2 id="jh">Or join with a phone</h2><div id="qr">Connecting…</div><span id="how">Scan the code, or open<br><b id="url"></b><br>and type</span><span id="room">····</span></div></div></section>
+<section class="over" id="sng" hidden><div><h2>Song</h2><div id="slist"></div><div id="mine" hidden><p id="stext"></p><div class="acts" style="justify-content:flex-start"><label class="btn" id="slabel"><span>Choose an audio file</span><input type="file" id="file" accept="audio/*,video/mp4,.mp3,.m4a,.ogg,.wav,.flac"></label><button id="play">Play and tap the beat</button></div><button id="beat" hidden>Tap here on every beat</button><p id="smsg" role="status"></p></div><div class="acts"><button class="go" id="sshut">Done</button></div></div></section>
+<section class="over" id="msg" hidden><div><h2 id="mt"></h2><p id="mp"></p><ol id="rank"></ol><div class="acts" id="ma"></div></div></section>
+<script src="../couch/lib/peerjs.min.js"></script><script src="../couch/net.js"></script><script src="../qr/lib/qrcode.js"></script>
+<script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="main.js"></script>
+</body>
+</html>
