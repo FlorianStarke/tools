@@ -22,7 +22,7 @@ a{color:inherit;min-height:44px;display:flex;align-items:center;background:#0b2a
 #lobby>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:2.4vw;width:min(1280px,94vw);background:#0b2a31ee;border-radius:2vw;padding:2.6vw}
 h1{margin:0;font-size:clamp(44px,6.4vw,110px);line-height:.95}h2{margin:0;font-size:1.5em;line-height:1.1}
 p{margin:.5em 0 0;max-width:46ch}
-#qr{background:#fff;border-radius:1vw;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#123c46;text-align:center}#qr svg{width:100%;height:auto;display:block}
+#copy{background:#ffffff1f}#qr{background:#fff;border-radius:1vw;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#123c46;text-align:center;width:min(100%,40vh);margin:0 auto}#qr svg{width:100%;height:auto;display:block}
 .join{display:grid;gap:.5em;text-align:center;align-content:start;font-size:.95em}
 #room{font-size:2.6em;font-weight:800;letter-spacing:.16em;margin-right:-.16em;line-height:1}
 #who{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:1.1em 0;padding:0;list-style:none}
@@ -53,7 +53,7 @@ label{display:flex;align-items:center;gap:.6em;margin-bottom:.9em;cursor:pointer
 <div id="touch" hidden></div>
 <section class="over" id="lobby"><div><div><h1>Hot Soup</h1><p>One stork, one bowl of beetroot soup, up to four players. Everyone gets only some of its moves, so talk to each other. Catch ingredients on the way: six of them earn an extra bowl, up to six bowls.</p>
 <ul id="who"></ul><label><input type="checkbox" id="mix">Swap the moves at every new stage (harder)</label><div class="menu"><button class="go" id="start">Start</button><button id="kopen">Change keys</button><button id="open">Record sounds</button></div><p id="keys">Without phones: ↑ jump, ↓ duck, → dash, space catch</p></div>
-<div class="join"><h2 id="jh">Join with your phone</h2><div id="qr">Connecting…</div><span id="how">Scan the code, or open<br><b id="url"></b><br>and type</span><span id="room">····</span></div></div></section>
+<div class="join"><h2 id="jh">Join with your phone</h2><div id="qr">Connecting…</div><span id="how">Scan the code, or open<br><b id="url" style="-webkit-user-select:text;user-select:text"></b><br>and type</span><span id="room">····</span><button id="copy" hidden></button></div></div></section>
 <section class="over" id="snd" hidden><div><h2>Your own sounds</h2><p id="swhy">Record a sound for each move here, or on the phone of the player who has that move.</p><ul id="list"></ul><p id="rmsg" role="status"></p><div class="acts"><button class="go" id="shut">Done</button></div></div></section>
 <section class="over" id="kb" hidden><div><h2>Keys</h2><p>Choose a move, then press the key you want for it. Several people can share one keyboard.</p><ul id="klist"></ul><div class="acts"><button class="go" id="kshut">Done</button><button id="kreset">Back to the normal keys</button></div></div></section>
 <section class="over" id="msg" hidden><div><h2 id="mt"></h2><div class="n" id="mn"></div><p id="mp"></p><div id="map" hidden></div><ul id="blame"></ul><div class="acts" id="ma"></div></div></section>

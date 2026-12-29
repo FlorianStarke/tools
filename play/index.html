@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play Along</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito-ext.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#10241f;color:#f6efdc;font:18px/1.4 Gabarito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,select,input,textarea,.file{font:inherit;color:inherit;border:0;border-radius:12px;min-height:46px;padding:.4em .95em;background:#29493f}
+button,.file{cursor:pointer}button:hover,.file:hover{background:#355c50}
+input,textarea{background:#0b1a16;border:2px solid #3b6558;width:100%}select{border:2px solid #3b6558}
+input[type=range]{padding:0;border:0;background:none;accent-color:#ffc23d}
+:focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
+.go,.go:hover{background:#ffc23d;color:#1d1503;font-weight:700}
+.go:disabled,button:disabled{background:#29493f;color:#f6efdc88;cursor:default}
+main{max-width:1080px;margin:auto;padding:22px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(38px,6vw,60px);line-height:1}h2{margin:34px 0 12px;font-size:25px;line-height:1.15}p{margin:.5em 0;max-width:62ch}
+header a{color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row label,.f{display:grid;gap:5px;font-size:16px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.list button.s{width:100%;height:100%;text-align:left;background:#1b3730;padding:13px 16px;display:grid;grid-template-columns:1fr auto;gap:1px 12px;border-radius:16px}.list button.s:hover{background:#25473e}
+.s b{font-size:20px;line-height:1.2}.s span{font-size:15.5px;color:#c9d6c8}.s .st{grid-row:1/3;grid-column:2;align-self:center;color:#ffc23d;font-size:19px;letter-spacing:1px;white-space:nowrap}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.add>*{background:#ffc23d;color:#1d1503;border-radius:16px;padding:15px 17px;text-align:left;display:block;position:relative}.add>*:hover{background:#ffd06a}.add b{display:block;font-size:20px;line-height:1.2}.add span{font-size:16px;line-height:1.3;display:block;margin-top:4px}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.panel{background:#1b3730;border-radius:20px;padding:20px 22px;margin-top:16px}
+.big{font-size:22px;padding:.5em 1.4em;min-height:56px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}:is(.modes,.two) label{background:#10241f;border-radius:14px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:0 10px;border:2px solid transparent}:is(.modes,.two) label:has(:checked){border-color:#ffc23d}:is(.modes,.two) input{width:22px;height:22px;min-height:0;margin:2px 0 0;accent-color:#ffc23d;grid-row:1/3}:is(.modes,.two) span{font-size:16px;color:#c9d6c8;line-height:1.3}
+textarea{font:15px/1.35 ui-monospace,Consolas,monospace;min-height:230px;white-space:pre;overflow:auto;resize:vertical;padding:12px}
+.msg{color:#ffd06a;min-height:1.4em;margin:.5em 0}
+#stage{position:fixed;inset:0;background:#0b1a16;display:grid;grid-template-rows:auto 1fr;z-index:5}
+#bar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#10241f}#bar b{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar span{font-size:21px;font-weight:700;color:#ffc23d;white-space:nowrap}
+#c{width:100%;height:100%;display:block;min-height:0}#wrap{position:relative;min-height:0;overflow:hidden}
+#end{position:absolute;inset:0;display:grid;place-items:center;background:#0b1a16d9;padding:16px;overflow:auto}#end>div{background:#1b3730;border-radius:24px;padding:26px 30px;width:min(680px,100%);text-align:center}#end p{margin:.4em auto}#stars{font-size:clamp(40px,8vw,66px);line-height:1;letter-spacing:6px;color:#ffc23d}#pct{font-size:34px;font-weight:800}
+#map{display:flex;gap:3px;height:54px;align-items:end;margin:18px 0 4px}#map button{flex:1;padding:0;min-height:0;border-radius:4px 4px 0 0;background:#5fd6a0}#map button.mid{background:#ffc23d}#map button.bad{background:#ff7a59}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+#live{font-size:24px;font-weight:700;line-height:1.5;min-height:3em;max-height:9em;overflow:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#singRow{margin-top:14px}.check{display:flex!important;align-items:center;min-height:46px;cursor:pointer}.check input{width:24px;height:24px;min-height:0;accent-color:#ffc23d;margin-right:9px}#chords{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;max-width:none}#chords canvas{background:#10241f;border-radius:12px}
+@media(max-width:720px){.add,.modes,.two{grid-template-columns:1fr}main{padding:16px 14px 50px}.panel{padding:16px}#bar{gap:7px;padding:8px}#bar b{font-size:17px}#bar span{font-size:17px}#bar button{padding:.3em .7em}}
+</style>
+</head>
+<body>
+<main id="lib">
+<header><h1>Play Along</h1><a id="home" href="../">All tools</a></header>
+<div class="row" style="margin-top:14px"><label>Instrument<select id="inst"></select></label><p style="margin:0">Play your instrument, and the app listens and counts the notes you hit. <a id="tune" href="../tuner/" style="color:inherit">Tune it first</a>.</p></div>
+<h2>Add your own song</h2>
+<div class="add"><button id="aplay"><b>Play it once</b><span>Play the melody to a click, and the app writes down the notes.</span></button><button id="achords"><b>Paste chords and words</b><span>For singing: chords above the words, as on most song websites.</span></button><button id="atab"><b>Paste a tab</b><span>For melodies: a text tab from the web, or notes in ABC.</span></button><div class="file" id="afile"><b>Open a file</b><span>MIDI or MusicXML, for example from MuseScore.</span><input type="file" id="file" aria-label="Open a MIDI or MusicXML file" accept=".mid,.midi,.kar,.xml,.musicxml,.mxl,.abc,.txt"></div></div>
+<p class="msg" id="lmsg" role="status"></p>
+<div id="tracks" class="panel" hidden><h2 style="margin-top:0">Which part do you want to play?</h2><ul class="list" id="tl"></ul><button id="tno" style="margin-top:12px">Cancel</button></div>
+<div id="mineBox"><h2>My songs</h2><ul class="list" id="mine"></ul></div>
+<h2>Old tunes</h2><ul class="list" id="old"></ul>
+</main>
+
+<main id="song" hidden>
+<header><h1 id="st" style="font-size:clamp(32px,5vw,50px)"></h1><button id="sback">All songs</button></header>
+<p id="sinfo"></p>
+<div class="panel" id="partBox"><div class="two" role="radiogroup" aria-label="What to play"><label><input type="radio" name="part" value="sing"><b>To sing along</b><span>You play the chords, and the words show you where to sing.</span></label><label><input type="radio" name="part" value="melody"><b>The melody</b><span>You play the tune itself.</span></label></div>
+<div class="row" id="singRow"><label>How to play the chords<select id="style"><option value="one">One strum for each chord</option><option value="strum">Strum along</option><option value="low">Low note, then strum</option><option value="pick">Pick single strings</option></select></label><label>Key, to suit your voice<select id="key"></select></label><label class="check"><input type="checkbox" id="loose"><span>I'm singing while I play</span></label></div><p id="chords"></p></div>
+<div class="panel"><div class="modes" role="radiogroup" aria-label="How to play">
+<label><input type="radio" name="mode" value="wait"><b>Wait for me</b><span>The song stops at every note until you play it. Best for learning.</span></label>
+<label><input type="radio" name="mode" value="play"><b>Play for points</b><span>The song runs on, and you get stars for notes and timing.</span></label>
+<label><input type="radio" name="mode" value="hear"><b>Listen first</b><span>The app plays the song and you only watch.</span></label></div>
+<div class="row"><label style="flex:1 1 230px"><span id="sp"></span><input type="range" id="speed" min="30" max="130" step="5"></label><label>From bar<select id="from"></select></label><label>To bar<select id="to"></select></label><label>Click<select id="click"><option value="1">On</option><option value="0">Only to count in</option></select></label></div>
+<div class="row" style="margin-top:18px"><button class="go big" id="start">Start</button><button id="sedit">Edit</button><button id="sdel">Delete</button></div><p class="msg" id="smsg" role="status"></p></div>
+<p id="hint" style="color:#c9d6c8">Put the device close to your instrument. If the click disturbs the listening, use headphones or switch it off.</p>
+</main>
+
+<main id="edit" hidden>
+<header><h1 id="eh" style="font-size:clamp(32px,5vw,50px)">Paste a tab</h1><button id="eback">Cancel</button></header>
+<div class="panel"><div class="row"><label style="flex:3 1 240px">Name<input id="en" maxlength="80"></label><label style="flex:1 1 110px">Beats a minute<input id="eb" type="number" min="30" max="300"></label><label>Beats in a bar<select id="em"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label></div>
+<label class="f" style="margin-top:14px"><span id="et"></span><textarea id="ex" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<p class="msg" id="emsg" role="status"></p><label class="f" id="eachBox" style="max-width:260px;margin-bottom:12px">One chord lasts<select id="each"><option value="1">one bar</option><option value="0.5">half a bar</option><option value="2">two bars</option></select></label><div class="row"><button class="go big" id="esave">Save song</button></div></div>
+<p id="etip" style="color:#c9d6c8">A text tab only shows roughly how long the notes are. The app reads the rhythm from the spaces between the numbers, so equal distances work best. In "Wait for me", the rhythm doesn't matter.</p>
+<p style="color:#c9d6c8">Your songs stay in this browser. They are not uploaded, and nobody else sees them.</p>
+</main>
+
+<main id="rec" hidden>
+<header><h1 style="font-size:clamp(32px,5vw,50px)">Play it once</h1><button id="rback">Cancel</button></header>
+<div class="panel"><p style="margin-top:0">Choose a slow speed and play the melody one note at a time. After four clicks, the app starts writing.</p><div class="row"><label style="flex:1 1 230px"><span id="rs"></span><input type="range" id="rb" min="40" max="160" step="2" value="80"></label><label>Beats in a bar<select id="rm"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label><label>Shortest note<select id="rg"><option value="1">Quarter</option><option value="2" selected>Eighth</option><option value="4">Sixteenth</option></select></label></div>
+<p id="live" aria-live="off"></p><p class="msg" id="rmsg" role="status"></p><button class="go big" id="rgo">Start</button></div>
+</main>
+
+<section id="stage" hidden><div id="bar"><b id="pt"></b><span id="score"></span><button id="pause">Pause</button><button id="quit">Stop</button></div><div id="wrap"><canvas id="c" aria-label="The notes of the song move towards a line on the left"></canvas>
+<div id="end" hidden><div><div id="stars" role="img"></div><div id="pct"></div><p id="ptext"></p><div id="map"></div><p id="mtext" style="font-size:16px;color:#c9d6c8"></p><div class="acts" id="acts"></div></div></div></div></section>
+<script src="songs.js"></script><script src="music.js"></script><script src="ear.js"></script><script src="main.js"></script>
+</body>
+</html>

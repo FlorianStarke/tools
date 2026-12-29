@@ -4,10 +4,15 @@ Small web apps that run in the browser. Nothing to install and no build step.
 
 - `blanket/`: Blanket planner, for drawing crochet blanket charts square by square
 - `tuner/`: Tuner for guitar, bass, ukulele, violin and more, or any note; uses the microphone
+- `play/`: Play Along, listens to your instrument and scores how well you play a song. Songs come
+  from chord sheets, text tabs, ABC, MIDI, MusicXML or your own playing
 - `pdf-pages/`: PDF page workbench, for reordering, merging and splitting pages
 - `scanner/`: Document scanner, turns photos or the live camera picture into a clean PDF
 - `couch/`: Hot Soup, a game for one big screen with phones as controllers. `net.js` and
   `pad.html` handle the phones and can be reused for more games
+- `cow/`: Holy Cow!, a wagon full of cowboys on an open field against crowds of aliens, for one to eight players; uses the phone
+  files from `couch/`
+- `knife/`: Five Fingers, a cartoon knife game; uses the phone files from `couch/`
 - `party/`: Party games for adults, on one shared phone
 - `qr/`: QR code maker, for links, text, Wi-Fi and contacts
 
@@ -21,7 +26,7 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 ## Data
 
 Blankets are stored in the browser on the device you use. Save them as PNG to
-keep a copy or move them to another device. The tuner does not record or send sound.
+keep a copy or move them to another device. The tuner and Play Along do not store or send sound; songs you add to Play Along stay in the browser.
 PDFs, scans and QR codes are made on the device and are not uploaded. The scanner keeps
 its pages in the browser until you clear them.
 The couch game uses the free public server of PeerJS (0.peerjs.com) to introduce the phones
@@ -32,5 +37,5 @@ the game is closed.
 ## Libraries
 
 The page workbench contains pdf.js (Apache 2.0), pdf-lib and JSZip (MIT). The QR code maker uses
-qrcode-generator by Kazuhiko Arase (MIT), and the couch game uses PeerJS (MIT). The font is
-Gabarito; its license is in `fonts/`.
+qrcode-generator by Kazuhiko Arase (MIT), and the couch game uses PeerJS (MIT). The fonts are
+Gabarito and, in Holy Cow!, VT323 and Silkscreen; their license is in `fonts/`.

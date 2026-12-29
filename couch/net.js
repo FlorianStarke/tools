@@ -57,5 +57,7 @@ const Net = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !stop && !(c?.open && performance.now() - seen < 3000)) go(); });
     go(); return {send: d => { if (c?.open) c.send(d); }, end() { stop = true; clearTimeout(timer); peer?.destroy(); }};
   }
-  return {host, pad};
+  // a button that copies the link for the phones; the code is already in it
+  function copy(b, href) { const say = b.textContent = 'Copy link'; b.hidden = false; b.onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(href); ok = true; } catch { const t = document.createElement('textarea'); t.value = href; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch {} t.remove(); } b.textContent = ok ? 'Copied!' : 'Copying is blocked here'; setTimeout(() => b.textContent = say, 1800); }; }
+  return {host, pad, copy};
 })();

@@ -21,7 +21,7 @@ a{color:inherit;min-height:44px;display:flex;align-items:center;background:#1f14
 #lobby>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:2.4vw;width:min(1280px,94vw);background:#1f1420f2;border-radius:2vw;padding:2.4vw}
 h1{margin:0;font-size:clamp(42px,5.8vw,100px);line-height:.95}h2{margin:0;font-size:1.5em;line-height:1.1}
 p{margin:.5em 0 0;max-width:52ch}
-#qr{background:#fff;border-radius:1vw;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#1f1420;text-align:center}#qr svg{width:100%;height:auto;display:block}
+#copy{background:#ffffff1f}#qr{background:#fff;border-radius:1vw;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#1f1420;text-align:center;width:min(100%,40vh);margin:0 auto}#qr svg{width:100%;height:auto;display:block}
 .join{display:grid;gap:.5em;text-align:center;align-content:start;font-size:.95em}
 #room{font-size:2.4em;font-weight:800;letter-spacing:.16em;margin-right:-.16em;line-height:1}
 #who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin:.9em 0;padding:0;list-style:none}
@@ -46,7 +46,7 @@ p{margin:.5em 0 0;max-width:52ch}
 <div id="top"><button id="mute" aria-pressed="false">Sound on</button><button id="full">Full screen</button><a href="../">All tools</a></div>
 <section class="over" id="lobby"><div><div><h1>Five Fingers</h1><p>One paw on the table, one knife, one button. The knife moves by itself: stab every time the white ring closes and you hear the knock. The first cut only hurts, the second one takes the finger off. Where a finger is gone, nothing can happen. Leave out five stabs and you are a chicken. If it growls and you see a red sign, do not stab. The last one at the table wins.</p>
 <ul id="who"></ul><p id="hint" role="status"></p><div class="menu"><button id="key">Add a player with a key</button><button id="tap">Add a player who taps</button><button id="sopen">Song</button><button class="go" id="start">Start</button></div></div>
-<div class="join"><h2 id="jh">Or join with a phone</h2><div id="qr">Connecting…</div><span id="how">Scan the code, or open<br><b id="url"></b><br>and type</span><span id="room">····</span></div></div></section>
+<div class="join"><h2 id="jh">Or join with a phone</h2><div id="qr">Connecting…</div><span id="how">Scan the code, or open<br><b id="url" style="-webkit-user-select:text;user-select:text"></b><br>and type</span><span id="room">····</span><button id="copy" hidden></button></div></div></section>
 <section class="over" id="sng" hidden><div><h2>Song</h2><div id="slist"></div><div id="mine" hidden><p id="stext"></p><div class="acts" style="justify-content:flex-start"><label class="btn" id="slabel"><span>Choose an audio file</span><input type="file" id="file" accept="audio/*,video/mp4,.mp3,.m4a,.ogg,.wav,.flac"></label><button id="play">Play and tap the beat</button></div><button id="beat" hidden>Tap here on every beat</button><p id="smsg" role="status"></p></div><div class="acts"><button class="go" id="sshut">Done</button></div></div></section>
 <section class="over" id="msg" hidden><div><h2 id="mt"></h2><p id="mp"></p><ol id="rank"></ol><div class="acts" id="ma"></div></div></section>
 <script src="../couch/lib/peerjs.min.js"></script><script src="../couch/net.js"></script><script src="../qr/lib/qrcode.js"></script>

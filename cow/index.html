@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Holy Cow!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:VT323;src:url(../fonts/vt323.woff2) format('woff2');font-display:swap}@font-face{font-family:Silkscreen;src:url(../fonts/silkscreen.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;font:clamp(21px,1.75vw,33px)/1.12 VT323,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}body.play #c{cursor:crosshair}
+button,a,.card,#who li{border:3px solid #fff}#c{image-rendering:pixelated}button{font:inherit;color:inherit;min-height:44px;padding:.45em 1.1em;cursor:pointer;background:#000}button:hover,a:hover{background:#fff;color:#000}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+a{color:inherit;min-height:44px;display:flex;align-items:center;background:#000;padding:0 1.1em;text-decoration:none}
+.go,.go:hover{background:#fff;color:#000;font-weight:400;font-size:1.25em}
+#top{position:fixed;right:1.2vw;top:1.2vw;display:flex;gap:.5em;z-index:3}
+.over{position:fixed;inset:0;display:grid;place-items:center;padding:3vmin;z-index:2;overflow:auto}
+.card{background:#000;padding:min(2.4vw,34px)}
+#lobby{padding-top:max(3vmin,calc(1.2vw + 54px))}#lobby .card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:2.4vw;width:min(1300px,95vw)}
+h1{margin:0;font-size:clamp(44px,6.2vw,108px);line-height:.92;color:#fff}h2{margin:0;font-size:1.5em;line-height:1.1}p{margin:.5em 0 0;max-width:56ch}
+#qr{background:#fff;padding:.7vw;aspect-ratio:1;display:grid;place-items:center;color:#000;text-align:center;width:min(100%,40vh);margin:0 auto}#qr svg{width:100%;height:auto;display:block}
+.join{display:grid;gap:.45em;text-align:center;align-content:start;font-size:.95em}#url{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}#room{font-size:2.3em;font-weight:400;letter-spacing:.16em;margin-right:-.16em;line-height:1}#copy{background:#000}
+#who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em;margin:.9em 0;padding:0;list-style:none}#who li{padding:.45em .7em;min-height:3.9em;background:#000;line-height:1.2;border-left:.45em solid #ffffff22}#who li.in{background:#000;border-color:var(--c)}#who li.off{opacity:.5}#who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who span{color:#ddd;font-size:.92em}
+.menu,.acts{display:flex;flex-wrap:wrap;gap:.5em}.menu .go{flex:1 1 100%}.menu button:not(.go),.acts button:not(.go){background:#000}.menu button:not(.go){flex:1}
+label.sw{display:flex;gap:.6em;align-items:center;min-height:44px;cursor:pointer}label.sw input{width:1.3em;height:1.3em;margin:0;accent-color:#fff;flex:none}
+#msg .card{text-align:center;width:min(880px,94vw)}#msg p{margin:.45em auto 0}#msg h2{font-size:clamp(30px,3.6vw,60px)}#mn{font-size:clamp(48px,6.6vw,110px);font-weight:400;line-height:1;color:#fff}.acts{justify-content:center;margin-top:1.1em}
+#pick .card{width:min(1180px,95vw);text-align:center}#pick p{margin:.4em auto 0}#offer{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:1.1em}#offer button{background:#000;border:3px solid #fff;color:#000;padding:1.1em .9em;display:grid;gap:.35em;align-content:start;text-align:center;border:.3em solid transparent}#offer button:hover,#offer button.lead{border-color:#fff}#offer b{font-size:1.35em;line-height:1.1}#offer i{font-style:normal;background:#000;color:#fff;padding:0 .55em;justify-self:center;font-weight:400}#offer .v{min-height:1.5em;font-weight:400;color:inherit}
+#snd{z-index:4;background:#000000b0}#snd .card{width:min(860px,94vw);border:2px solid #ffffff2e;background:#000}#list{list-style:none;padding:0;margin:1em 0 0;display:grid;gap:.4em}#list li{display:flex;align-items:center;gap:.5em;background:#000;padding:.3em .4em .3em .9em}#list b{width:9.5em}#list span{flex:1;font-size:.92em;color:#ddd}#list button{background:#000}#list .rec{background:#fff;color:#000}#rmsg{color:#fff;min-height:1.4em}
+.portrait{width:9em;height:9em;display:block;margin:-.6em auto -.4em}
+@media(max-width:820px){#lobby .card{grid-template-columns:minmax(0,1fr);padding:18px;}#who{grid-template-columns:1fr 1fr}#qr{width:min(200px,60vw);margin:auto}#offer{grid-template-columns:1fr;gap:.5em}#offer button{padding:.6em}#list li{flex-wrap:wrap}}
+#offer button{color:#fff;border:3px solid #fff}#offer button:hover,#offer button.lead{background:#fff;color:#000}#offer i{background:#fff;color:#000}#offer button:hover i,#offer .lead i{background:#000;color:#fff}.go:hover{background:#000!important;color:#fff!important}.menu button:not(.go):hover,.acts button:not(.go):hover,#list button:hover,#copy:hover{background:#fff;color:#000}#who li{border-left:.5em solid #fff}#who li.in{border-left-color:var(--c)}#list li{border:2px solid #fff}#offer{gap:.7em}.portrait{image-rendering:pixelated;width:auto;height:7em;margin:0 auto .3em}button:focus-visible{outline-style:dashed}
+h1,h2,#mn,#room,.go,#offer b,#who b{font-family:Silkscreen,monospace;font-weight:400;letter-spacing:-.02em}h1{font-size:clamp(40px,5.4vw,96px)}h2{font-size:1.35em}#offer b{font-size:1em}#who b{font-size:.8em}.go{font-size:1.1em}#lobby p{max-width:none}#lobby .card{padding:min(2vw,26px)}#lobby h1{font-size:clamp(36px,4.6vw,84px)}#jh{font-size:1.1em;white-space:nowrap}#who{margin:.5em 0}#who li{min-height:0;padding:.3em .6em}#who span{font-size:.88em;display:block;line-height:1}label.sw{min-height:38px;margin-right:1.2em;display:inline-flex}</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game"></canvas>
+<div id="top"><button id="mute" aria-pressed="false">Sound on</button><button id="full">Full screen</button><a href="../">All tools</a></div>
+<section class="over" id="lobby"><div class="card"><div><h1>Holy Cow!</h1><p>Aliens have landed in the Wild West, and they want your cows. Race across the wild land, run over the small ones, shoot the big ones, collect star dust to get stronger and bring the herd safely to the next town. Together, for one to eight players.</p>
+<ul id="who"></ul><p id="keys"></p><label class="sw" id="meBox"><input type="checkbox" id="me">Somebody plays on this computer, too</label><label class="sw" id="mixBox"><input type="checkbox" id="mix">Swap jobs in every town</label>
+<div class="menu" style="margin-top:.6em"><button class="go" id="start">Start</button><button id="swap">Swap jobs now</button><button id="open">Record sounds</button></div></div>
+<div class="join"><h2 id="jh">Join with your phone</h2><div id="qr">Connecting…</div><span id="how" hidden>Scan the code, or open<br><b id="url"></b><br>and type</span><span id="room">····</span><button id="copy" hidden></button></div></div></section>
+<section class="over" id="pick" hidden><div class="card"><h2 id="pt"></h2><p id="pp"></p><div id="offer"></div></div></section>
+<section class="over" id="msg" hidden><div class="card"><h2 id="mt"></h2><div id="mn"></div><p id="mp"></p><div class="acts" id="ma"></div></div></section>
+<section class="over" id="snd" hidden><div class="card"><h2>Your own sounds</h2><p id="swhy">Record a sound for anything that happens. On the phones, everybody can record the sounds of their own job.</p><ul id="list"></ul><p id="rmsg" role="status"></p><div class="acts"><button class="go" id="shut">Done</button></div></div></section>
+<script src="../couch/lib/peerjs.min.js"></script><script src="../couch/net.js"></script><script src="../qr/lib/qrcode.js"></script>
+<script src="../couch/rec.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="main.js"></script>
+</body>
+</html>
