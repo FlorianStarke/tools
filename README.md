@@ -10,6 +10,8 @@ Small web apps that run in the browser. Nothing to install and no build step.
 - `scanner/`: Document scanner, turns photos or the live camera picture into a clean PDF
 - `couch/`: Hot Soup, a game for one big screen with phones as controllers. `net.js` and
   `pad.html` handle the phones and can be reused for more games
+- `zombies/`: Rotten Pixels, an incremental tower defence game for one player: a castle, fixed places to upgrade, and hordes of
+  single-pixel zombies; saves in the browser
 - `cow/`: Holy Cow!, a wagon full of cowboys on an open field against crowds of aliens, for one to eight players; uses the phone
   files from `couch/`
 - `knife/`: Five Fingers, a cartoon knife game; uses the phone files from `couch/`
@@ -38,4 +40,4 @@ the game is closed.
 
 The page workbench contains pdf.js (Apache 2.0), pdf-lib and JSZip (MIT). The QR code maker uses
 qrcode-generator by Kazuhiko Arase (MIT), and the couch game uses PeerJS (MIT). The fonts are
-Gabarito and, in Holy Cow!, VT323 and Silkscreen; their license is in `fonts/`.
+Gabarito and, in Holy Cow! and Rotten Pixels, VT323 and Silkscreen; their license is in `fonts/`.
