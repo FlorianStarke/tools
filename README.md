@@ -17,6 +17,8 @@ Small web apps that run in the browser. Nothing to install and no build step.
 - `cow/`: Holy Cow!, a wagon full of cowboys on an open field against crowds of aliens, for one to eight players; uses the phone
   files from `couch/`
 - `knife/`: Five Fingers, a cartoon knife game; uses the phone files from `couch/`
+- `kitchen/`: Soufflé Emergency, a shouting game for 2 to 8 phones without a big screen; the phone that opens the kitchen runs the game.
+  Uses the phone files from `couch/`. All the silly names are in `words.js`
 - `party/`: Party games for adults, on one shared phone
 - `qr/`: QR code maker, for links, text, Wi-Fi and contacts
 

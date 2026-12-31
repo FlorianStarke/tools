@@ -3,7 +3,8 @@
 // Every finger bears two cuts: the first one hurts, the second one takes it off. v is how far up or down in its gap the knife comes down.
 // Spots 0 to 5 are the gaps around the five fingers; 0.5, 1.5 … 4.5 are the fingers themselves. A beat on a finger is a trick: do not stab.
 const COUNT = 4, OPEN = .32, REST = 3, CHICKEN = 5; // beats of counting in, how far off the beat a stab may be (in beats), beats without danger after a cut, stabs you may leave out before you are a chicken
-const tempo = k => Math.min(330, 84 + .5 * k + .0008 * k * k); // beats a minute at beat k
+// beats a minute at beat k: quicker and quicker up to 150, then every step adds less, and in the end only a little
+const EASE = 110, tempo = k => { const up = q => 84 + .5 * q + .0008 * q * q, x = k - EASE, a = .5 + .0016 * EASE, z = .15; return x < 0 ? up(k) : Math.min(330, up(EASE) + z * x + (a - z) * 60 * (1 - Math.exp(-x / 60))); };
 
 function newKnife(n, {seed = Math.random() * 1e9, slow = false} = {}) {
   let r = seed >>> 0; const rnd = () => (r = (r * 1664525 + 1013904223) >>> 0) / 4294967296;
