@@ -30,7 +30,7 @@ function newKitchen(send, {seed = Math.random() * 1e9} = {}) {
   function order(s) { const busy = new Set(g.seats.map(q => q.order?.c).filter(Boolean)), team = crew(), others = team.filter(q => q !== s), from = others.length && rnd() > .14 ? others : [s], free = l => l.flatMap(q => q.panel).filter(c => !busy.has(c) && c !== s.was); const l = free(from), c = pick(l.length ? l : free(team)); if (!c) { s.next = g.T + .5; return; }
     const top = {b: 1, s: 2, l: 5, d: 3}[c.k]; let v = 1; if (c.k !== 'b') { v = Math.floor(rnd() * (top - 1)); if (v >= c.v) v++; } const t = ORDER(g.n, team.length); s.was = c; s.order = {id: ++ids, c, v, text: text(c, v), start: g.T, end: g.T + t, all: t}; say(s); }
   const move = d => { g.pos = Math.min(100, g.pos + d * g.step1); race(); if (g.pos >= 100) won(); };
-  function won() { g.phase = 'won'; g.says = pick(WORDS.critic.filter(q => q !== g.says)); all({t: 'won', says: g.says}); g.until = g.T + 1.6; for (const s of g.seats) s.order = null; }
+  function won() { g.phase = 'won'; g.says = pick(WORDS.critic.filter(q => q !== g.says)); all({t: 'won', says: g.says}); g.until = g.T + 2; for (const s of g.seats) s.order = null; }
 
   /* ---- a phone says something ---- */
   g.recv = (id, d) => { const s = seat(id); if (!s?.on || g.phase !== 'play' || g.paused) return; if (d.t === 'act') act(s, d); else if (d.t === 'ev' && g.ev && d.id === g.ev.id) hand(s, d.v); };
