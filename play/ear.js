@@ -1,12 +1,12 @@
 // The ears: finds out when a string is plucked and which note sounds, and compares it with the song. Works on plain numbers, so it can be tested without a microphone.
 class Ear {
-  constructor(rate, lo = 196) { this.rate = rate; this.lo = lo; this.last = null; this.hf = []; this.floor = .00002; this.attacks = []; this.stable = []; this.note = null; }
+  constructor(rate, lo = 196, piano = false) { this.rate = rate; this.up = piano ? [1.4, 1.2] : [1.75, 1.45]; this.solo = piano ? .85 : .85; this.lo = lo; this.last = null; this.hf = []; this.floor = .00002; this.attacks = []; this.stable = []; this.note = null; }
   // x: the newest 8192 samples, now: the time of the last one in seconds
   frame(x, now) {
     const R = this.rate, B = 256, N = x.length; let fresh = this.last === null ? B * 4 : Math.min(N - B * 2, Math.round((now - this.last) * R) + (this.rest || 0)); const n = Math.floor(fresh / B); this.rest = fresh - n * B; this.last = now;
     // a pluck: the bright part of the sound jumps up. The differences between neighbouring samples contain mostly that part
     for (let k = n; k > 0; k--) { const a = N - this.rest - k * B; let s = 0; for (let i = a; i < a + B; i++) { const d = x[i] - x[i - 1]; s += d * d; } const e = Math.sqrt(s / B), t = now - (this.rest + (k - .5) * B) / R, h = this.hf; h.push(e); if (h.length > 40) h.shift(); this.floor = Math.min(this.floor * 1.0015 + 1e-8, .004); if (e < this.floor) this.floor = Math.max(e, 1e-5);
-      const past = h.slice(-13, -1).sort((p, q) => p - q), low = past[2] ?? e, mid = past[past.length >> 1] ?? e, lastA = this.attacks.at(-1); if (h.length > 5 && e > low * 1.75 && e > mid * 1.45 && e > this.floor * 4 && e > .00035 && (!lastA || t - lastA.t > .075)) this.attacks.push({t, used: false}); }
+      const past = h.slice(-13, -1).sort((p, q) => p - q), low = past[2] ?? e, mid = past[past.length >> 1] ?? e, lastA = this.attacks.at(-1); if (h.length > 5 && e > low * this.up[0] && e > mid * this.up[1] && e > this.floor * 4 && e > .00035 && (!lastA || t - lastA.t > .075)) this.attacks.push({t, used: false}); }
     const f = this.pitch(x), m = f ? 69 + 12 * Math.log2(f / 440) : null, out = {now, m, chroma: null, x};
     // hammering on or sliding makes no pluck, but the note changes
     this.stable.push(m === null ? null : Math.round(m)); if (this.stable.length > 4) this.stable.shift(); const s = this.stable; if (s.length > 3 && s[0] !== null && s.every(q => q === s[0])) { if (this.note !== null && s[0] !== this.note && Math.abs(s[0] - this.note) % 12) { const l = this.attacks.at(-1); if (!l || now - l.t > .26) this.attacks.push({t: now - .07, used: false, soft: true}); } this.note = s[0]; }
@@ -20,7 +20,7 @@ class Ear {
     for (const [k, m] of pk) { let w = Math.sqrt(m / top); for (let h = 2; h < 7; h++) if (pk.some(([q, v]) => Math.abs(q * h / k - 1) < .012 && v > m * .5)) { w *= .3; break; } const n = 69 + 12 * Math.log2(k * this.rate / N / 440); c[(Math.round(n) % 12 + 12) % 12] += w; } // overtones of a lower note count little
     return f.chroma = c; }
   // is it this chord, and not another one? one: a single string of the chord. loose: somebody is singing, and the voice may be louder than the strings
-  chord(f, pcs, all, one, loose) { const c = this.chroma(f), top = Math.max(...c); if (!top) return false; if (one !== undefined) { if (this.fits(f, [one])) return true; return c[one % 12] > top * (loose ? .3 : .85); }
+  chord(f, pcs, all, one, loose) { const c = this.chroma(f), top = Math.max(...c); if (!top) return false; if (one !== undefined) { if (this.fits(f, [one])) return true; return c[one % 12] > top * (loose ? .3 : this.solo); }
     const val = p => p.reduce((a, q) => a + Math.min(c[q], top * .8), 0) / Math.sqrt(p.length), v = val(pcs), here = pcs.filter(p => c[p] > top * (loose ? .16 : .2)).length; if (here < (loose ? 2 : Math.min(3, pcs.length))) return false; if (loose) return all.every(q => v >= val(q) * .93);
     const sum = c.reduce((a, b) => a + b, 0), got = pcs.reduce((a, p) => a + c[p], 0); return got / sum > .6 && all.every(q => v >= val(q) * .995); }
   // does this moment sound like the wanted note or chord?
@@ -35,5 +35,9 @@ class Judge {
   // now is the time in the song, k turns seconds of the room into seconds of the song (slower practice makes more time)
   look(ear, f, toSong) { const out = []; for (const a of ear.attacks) { if (a.used || f.now - a.t > .34 || f.now - a.t < .012) continue; const at = toSong(a.t - this.shift); let best = null; for (const n of this.notes) { if (n.hit || n.missed) continue; const d = at - n.t; if (d < -this.WIN) break; if (d < n.lo || d > n.hi) continue; if ((!best || Math.abs(d) < Math.abs(best.d)) && (n.pcs ? ear.chord(f, n.pcs, this.all, n.ms.length === 1 ? n.ms[0] : undefined, this.loose) : ear.fits(f, n.ms))) best = {n, d}; }
       if (best) { a.used = true; best.n.hit = Math.abs(best.d) < .065 ? 3 : Math.abs(best.d) < .12 ? 2 : 1; best.n.off = best.d; this.offs.push(best.d); if (this.offs.length > 5) { const s = this.offs.slice(-15).sort((p, q) => p - q), m = s[s.length >> 1]; if (Math.abs(m) > .012) { const step = Math.max(-.03, Math.min(.03, m * .5)); this.shift = Math.max(-.05, Math.min(.35, this.shift + step)); this.offs = this.offs.map(o => o - step); } } out.push(best.n); } } return out; }
+  // a key of a digital piano: here every note is known exactly. A chord counts when all its notes are down
+  key(m, at) { let best = null; for (const n of this.notes) { if (n.hit || n.missed) continue; const d = at - n.t; if (d < -this.WIN) break; if (d > this.WIN || !this.wants(n, m)) continue; if (!best || Math.abs(d) < Math.abs(best.d)) best = {n, d}; } if (!best) return null; const {n, d} = best; (n.ds ||= []).push(d); if (!this.press(n, m)) return null; n.off = n.ds.reduce((a, b) => a + b, 0) / n.ds.length; const o = Math.abs(n.off); n.hit = o < .065 ? 3 : o < .12 ? 2 : 1; return n; }
+  wants(n, m) { return n.ms.some(q => (q - m) % 12 === 0) && !n.got?.has(m % 12); }
+  press(n, m) { (n.got ||= new Set()).add(m % 12); return n.ms.every(q => n.got.has(q % 12)); }
   miss(t) { const out = []; for (const n of this.notes) { if (n.t > t - this.WIN - .36) break; if (!n.hit && !n.missed) { n.missed = true; out.push(n); } } return out; }
 }

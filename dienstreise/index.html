@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dienstreise</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito-ext.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+:root{color-scheme:light dark;--bg:light-dark(#e9edf0,#12181c);--card:light-dark(#fff,#1b2328);--ink:light-dark(#14222b,#e6edf0);--dim:light-dark(#52636e,#9db0ba);--line:light-dark(#c9d3d9,#35434b);--field:light-dark(#f7f9fa,#12181c);--out:light-dark(#0a6b52,#59cba6);--back:light-dark(#a3420f,#ffa066);--go:light-dark(#0b4f8a,#86c2f5);--goink:light-dark(#fff,#0b1d2b);--warn:light-dark(#fff0cc,#3a2f12);--warnink:light-dark(#5a4200,#ffdf90)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Gabarito,system-ui,sans-serif}
+header{padding:18px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.01em}
+header a{color:var(--dim)}.end{margin-left:auto;display:flex;gap:20px;align-items:baseline}
+main{display:grid;gap:18px;padding:12px max(3vw,16px) 60px;align-items:start}
+@media(min-width:1080px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}#see{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}#pages{overflow:auto}}
+section{background:var(--card);border-radius:10px;padding:18px 20px 20px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:23px;line-height:1.1}
+h3{margin:18px 0 8px;font-size:17px}
+p{margin:0 0 10px;max-width:66ch}.dim{color:var(--dim)}small{font-size:15px;color:var(--dim)}
+button,.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:42px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--go);border-color:var(--go);color:var(--goink)}
+.link{border:0;background:none;padding:0;min-height:0;color:var(--go);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+#drop.on{border-color:var(--go);background:var(--field)}
+#drop p{margin:0;flex:1 1 260px}
+#files{list-style:none;padding:0;margin:14px 0 0}
+#files li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+#files b{font-weight:600}#files span{flex:1 1 200px;color:var(--dim)}#files .bad{color:var(--back)}
+.g{display:grid;gap:12px 14px;grid-template-columns:repeat(12,1fr)}
+.g>*{grid-column:span 6}.w12{grid-column:span 12!important}.w8{grid-column:span 8!important}.w4{grid-column:span 4!important}.w3{grid-column:span 3!important}
+@media(max-width:620px){.g>*{grid-column:span 12!important}.g .w3,.g .w4{grid-column:span 6!important}section{padding:16px 14px}}
+label.f{display:block;font-size:15px;color:var(--dim)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-height:42px;margin-top:3px}
+textarea{resize:vertical;min-height:64px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--go);flex:none}
+.c{display:flex;gap:9px;align-items:center;padding:5px 0;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:4px 20px;border:0;padding:0;margin:0}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;font-size:15px;color:var(--dim)}
+.auto input{border-style:dashed}.af{position:relative}.af .re{font-size:14px;position:absolute;right:2px;top:0}
+.way{border-left:5px solid var(--w);padding-left:16px;margin:6px 0 26px}.way.out{--w:var(--out)}.way.back{--w:var(--back)}
+.way h2{color:var(--w)}
+.seg{border-top:1px solid var(--line);padding:12px 0}.seg:first-of-type{border-top:0}
+.segh{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}.segh b{font-size:18px;flex:1 1 200px}
+.segb{display:flex;gap:4px 18px;flex-wrap:wrap;margin-bottom:6px}.segh{margin-bottom:2px!important}.segh b{flex:0 1 auto!important}.legs{margin:0 0 8px;color:var(--dim);font-size:15px}
+.note{background:var(--warn);color:var(--warnink);border-radius:7px;padding:9px 12px;margin:8px 0;font-size:16px}
+.note button{margin-top:6px}
+details>summary{cursor:pointer;font-weight:600;font-size:23px;line-height:1.2}details[open]>summary{margin-bottom:12px}
+table{border-collapse:collapse;font-size:16px}th,td{padding:4px 12px 4px 0;text-align:left;font-weight:500}
+#see{padding:14px 16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs [aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#save{margin-left:auto}
+#pages canvas{width:100%;display:block;border:1px solid var(--line);margin-bottom:10px;background:#fff}
+#todo{margin:0 0 12px;padding:0;list-style:none}#todo li{padding:5px 0 5px 26px;position:relative;font-size:16px}#todo li:before{content:"";position:absolute;left:3px;top:11px;width:11px;height:11px;border:2px solid var(--back);border-radius:3px}#todo li.i:before{border-radius:50%;border-color:var(--go)}
+#todo button{text-align:left}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:8px;max-width:90vw;z-index:9}
+.bar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}.bar select{width:auto;max-width:300px;margin:0}
+</style>
+</head>
+<body>
+<header><h1>Dienstreise</h1><span class="dim">Aus Tickets werden Antrag und Abrechnung.</span><span class="end"><button class="link" id="lang">English</button> <a href="../" id="home">All tools</a></span></header>
+<main>
+<div id="left">
+<section id="sUp">
+<h2>Dokumente</h2>
+<div id="drop"><p>Ziehe alles auf einmal hierher: deine Tickets, einen alten Dienstreiseantrag und eine alte Reisekostenabrechnung. Leere Formulare gehen auch.</p><button class="go" id="pick">PDFs auswählen</button><input type="file" id="file" accept="application/pdf,.pdf" multiple hidden></div>
+<ul id="files"></ul>
+<label class="c" style="margin-top:12px"><input type="checkbox" id="keep"> <span>Auf diesem Gerät merken: Formulare, persönliche Daten und Reisen</span></label>
+<small>Alles bleibt in deinem Browser. Nichts wird hochgeladen.</small>
+</section>
+<section id="sTrip"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0;flex:1 1 120px">Reise</h2><select id="trips" aria-label="Gespeicherte Reisen"></select><button id="newTrip">Neue Reise</button></div><div id="trip"></div><small>Gestrichelte Felder sind geschätzt. Du kannst sie ändern.</small></section>
+<section id="sWays"><h2>Fahrten</h2><div id="ways"></div></section>
+<section id="sCost"><h2>Kosten</h2><div id="cost"></div></section>
+<section id="sMe"><details id="meD"><summary>Persönliche Daten</summary><div id="me"></div></details></section>
+<section id="sMore"><details><summary>Weitere Angaben</summary><div id="more"></div></details></section>
+</div>
+<section id="see" aria-label="Vorschau">
+<div class="tabs" role="tablist"><button role="tab" id="tA" aria-selected="true">Antrag</button><button role="tab" id="tB" aria-selected="false">Abrechnung</button><button class="go" id="save" disabled>PDF speichern</button></div>
+<ul id="todo"></ul>
+<div id="pages"><p class="dim" id="empty">Hier erscheint das ausgefüllte Formular, sobald du ein altes oder leeres Formular hinzugefügt hast.</p></div>
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

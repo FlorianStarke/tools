@@ -47,7 +47,7 @@ textarea{font:15px/1.35 ui-monospace,Consolas,monospace;min-height:230px;white-s
 <body>
 <main id="lib">
 <header><h1>Play Along</h1><a id="home" href="../">All tools</a></header>
-<div class="row" style="margin-top:14px"><label>Instrument<select id="inst"></select></label><p style="margin:0">Play your instrument, and the app listens and counts the notes you hit. <a id="tune" href="../tuner/" style="color:inherit">Tune it first</a>.</p></div>
+<div class="row" style="margin-top:14px"><label>Instrument<select id="inst"></select></label><label id="earBox" hidden>How the app hears you<select id="ears"><option value="mic">Microphone</option><option value="usb">USB cable, for a digital piano</option></select></label><p style="margin:0">Play your instrument, and the app listens and counts the notes you hit. <a id="tune" href="../tuner/" style="color:inherit">Tune it first.</a></p></div>
 <h2>Add your own song</h2>
 <div class="add"><button id="aplay"><b>Play it once</b><span>Play the melody to a click, and the app writes down the notes.</span></button><button id="achords"><b>Paste chords and words</b><span>For singing: chords above the words, as on most song websites.</span></button><button id="atab"><b>Paste a tab</b><span>For melodies: a text tab from the web, or notes in ABC.</span></button><div class="file" id="afile"><b>Open a file</b><span>MIDI or MusicXML, for example from MuseScore.</span><input type="file" id="file" aria-label="Open a MIDI or MusicXML file" accept=".mid,.midi,.kar,.xml,.musicxml,.mxl,.abc,.txt"></div></div>
 <p class="msg" id="lmsg" role="status"></p>

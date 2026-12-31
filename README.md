@@ -4,9 +4,11 @@ Small web apps that run in the browser. Nothing to install and no build step.
 
 - `blanket/`: Blanket planner, for drawing crochet blanket charts square by square
 - `tuner/`: Tuner for guitar, bass, ukulele, violin and more, or any note; uses the microphone
-- `play/`: Play Along, listens to your instrument and scores how well you play a song. Songs come
+- `play/`: Play Along, listens to your instrument (strings or piano) and scores how well you play a song. Songs come
   from chord sheets, text tabs, ABC, MIDI, MusicXML or your own playing
 - `pdf-pages/`: PDF page workbench, for reordering, merging and splitting pages
+- `dienstreise/`: in German and English (`dienstreise/?lang=en`), fills in the two travel forms of the TU Dresden (Dienstreiseantrag, Reisekostenabrechnung) from train
+  tickets and an old or empty form. In German. The forms themselves are not part of this folder
 - `scanner/`: Document scanner, turns photos or the live camera picture into a clean PDF
 - `couch/`: Hot Soup, a game for one big screen with phones as controllers. `net.js` and
   `pad.html` handle the phones and can be reused for more games
@@ -29,7 +31,8 @@ Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 
 Blankets are stored in the browser on the device you use. Save them as PNG to
 keep a copy or move them to another device. The tuner and Play Along do not store or send sound; songs you add to Play Along stay in the browser.
-PDFs, scans and QR codes are made on the device and are not uploaded. The scanner keeps
+PDFs, scans, travel forms and QR codes are made on the device and are not uploaded. The travel page only remembers
+your data if you tick the box for it. The scanner keeps
 its pages in the browser until you clear them.
 The couch game uses the free public server of PeerJS (0.peerjs.com) to introduce the phones
 to the big screen. Button presses and recorded
@@ -38,6 +41,6 @@ the game is closed.
 
 ## Libraries
 
-The page workbench contains pdf.js (Apache 2.0), pdf-lib and JSZip (MIT). The QR code maker uses
+The page workbench contains pdf.js (Apache 2.0), pdf-lib and JSZip (MIT). The travel page uses pdf.js with the fonts that come with it. The QR code maker uses
 qrcode-generator by Kazuhiko Arase (MIT), and the couch game uses PeerJS (MIT). The fonts are
 Gabarito and, in Holy Cow! and Rotten Pixels, VT323 and Silkscreen; their license is in `fonts/`.
