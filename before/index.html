@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Everything Was Better Before</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito-ext.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#241433;--top:#ffcf3a;--pad:max(5vw,18px)}
+html{scroll-behavior:smooth}
+body{margin:0;background:#ffcf3a;color:var(--ink);font:19px/1.45 Gabarito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#tabs{display:flex;background:var(--ink);gap:4px;padding:8px var(--pad) 0;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:none;border:0;background:none;color:#fff;border-radius:14px 14px 0 0;padding:11px 18px 13px;min-height:48px;font-weight:600}
+#tabs button[aria-pressed=true]{background:var(--top);color:var(--ink);font-weight:800}#tabs :focus-visible{outline-color:#fff;outline-offset:-5px}
+@media(max-width:560px){#tabs{padding-inline:6px}#tabs button{flex:1 1 0;padding-inline:3px;font-size:clamp(14.5px,4.1vw,17px);line-height:1.15}}
+#lang{border:2px solid;border-radius:99px;background:none;padding:6px 15px;min-height:44px;font-weight:600;margin:0 0 18px}
+header{background:var(--top);padding:36px var(--pad) 30px;display:grid;gap:18px 5vw;align-items:center}
+h1{margin:0;font-size:clamp(46px,9.5vw,124px);line-height:.92;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:18px 0 0;font-size:clamp(20px,2.2vw,26px);max-width:30em}
+header svg{width:min(62vw,360px);justify-self:center;display:block}
+@media(min-width:800px){header{grid-template-columns:1.6fr 1fr}}
+@media(min-width:800px){header:has(#hero[hidden]){grid-template-columns:1fr}}
+nav{position:sticky;top:0;z-index:2;background:var(--ink);color:#fff;display:flex;gap:8px;padding:10px var(--pad);overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:none;border:2px solid #fff6;border-radius:99px;padding:7px 15px;min-height:44px}
+nav select{flex:none;font:inherit;font-weight:700;color:var(--ink);background:#fff;border:0;border-radius:99px;padding:7px 12px;min-height:44px}
+nav button[aria-pressed=true]{background:#ffcf3a;border-color:#ffcf3a;color:var(--ink);font-weight:700}
+nav :focus-visible{outline-color:#fff;outline-offset:-5px}
+section.q{padding:44px var(--pad);display:grid;gap:8px 4vw;align-items:start;background:var(--c);color:var(--f,#241433)}
+section.q :focus-visible{outline-color:currentColor}
+.when{font-size:clamp(30px,4vw,54px);font-weight:900;line-height:1}
+.q svg{width:104px;display:block}
+blockquote{text-align:left;margin:6px 0 16px;max-width:24em;font-size:clamp(27px,3.5vw,48px);line-height:1.12;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.tr{margin:0 0 14px;font-size:clamp(21px,2.3vw,30px);line-height:1.2;font-weight:600;text-wrap:balance}.tr span{display:inline-block;border:2px solid;border-radius:99px;padding:3px 11px;font-size:15px;font-weight:500;vertical-align:middle;margin-left:4px}
+.who{font-weight:700;margin:0}.note{margin:12px 0 0;max-width:38em;line-height:1.5}
+.no{margin:0 0 10px;font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:700}
+.src{margin:16px 0 0;font-size:16px}
+.side{display:flex;align-items:center;gap:18px}
+@media(min-width:800px){section.q{grid-template-columns:210px 1fr;padding-block:58px}.side{flex-direction:column;align-items:flex-start}.q svg{width:150px}}
+@media(min-width:1000px){nav{flex-wrap:wrap;position:static}}
+.go{display:inline-block;margin-top:22px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 22px;font-weight:700;font-size:21px;text-decoration:none}
+#where{background:#e6e0d6;padding:56px var(--pad)}section#where h2{font-size:clamp(25px,4.6vw,60px)}#where>p{max-width:42em;margin:0 0 26px}#where dl{margin:0;display:grid;gap:22px 4vw}@media(min-width:800px){#where dl{grid-template-columns:1fr 1fr}}#where dt{font-size:24px;font-weight:800;line-height:1.2}#where dt span{font-weight:500;white-space:nowrap}#where dd{margin:4px 0 0;max-width:34em}
+#game,#fake,footer{padding:56px var(--pad)}
+#game{background:var(--ink);color:#fff}#game :focus-visible{outline-color:#fff}
+h2{margin:0 0 10px;font-size:clamp(36px,5.5vw,72px);line-height:1;font-weight:900;text-wrap:balance}
+#game blockquote{margin:26px 0;min-height:2.2em}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px}
+#opts button,#next{border:0;border-radius:16px;background:#ffcf3a;color:var(--ink);font-size:24px;font-weight:800;padding:18px 12px;min-height:64px}
+#opts button:disabled{cursor:default;opacity:.35}#opts button.ok{background:#5fe0a0;opacity:1}#opts button.no{background:#ff8a7a;opacity:1}
+#say{min-height:7em;margin:20px 0 0;max-width:38em}#next{margin-top:24px}[hidden]{display:none!important}
+#fake{background:#fff}
+.fk{margin-top:38px;max-width:900px}.fk blockquote{font-size:clamp(26px,3.6vw,46px)}
+.stamp{display:inline-block;border:5px solid #c22d1f;border-radius:10px;color:#c22d1f;font-weight:900;font-size:26px;line-height:1;padding:7px 14px;transform:rotate(-4deg)}
+.fk p{margin:6px 0 0;max-width:40em}
+footer p{max-width:42em;margin:0 0 16px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="tabs"><button data-v="before"></button><button data-v="science"></button><button data-v="grave"></button></div>
+<header><div><button id="lang"></button><h1 id="title"></h1><p id="intro"></p><a class="go" id="go" href="#game"></a></div><div id="hero"></div></header>
+<nav id="nav"></nav>
+<main id="list"></main>
+<div id="game"><h2 id="gh"></h2><p id="score"></p><blockquote id="gq"></blockquote><div id="opts"></div><div id="say" aria-live="polite"></div><button id="next" hidden></button></div>
+<div id="fake"><h2 id="fh"></h2><p id="fakeintro"></p><div id="fakes"></div></div>
+<footer><h2 id="end"></h2><p id="study"></p><p id="small"></p></footer>
+<script src="quotes.js"></script>
+<script src="science.js"></script>
+<script src="grave.js"></script>
+<script src="de.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
